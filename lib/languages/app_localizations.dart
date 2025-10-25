@@ -275,6 +275,18 @@ abstract class AppLocalizations {
   /// **'Enable Camera'**
   String get cameraPermissionEnable;
 
+  /// No description provided for @uploadDocumentHeaderTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Upload Document'**
+  String get uploadDocumentHeaderTitle;
+
+  /// No description provided for @uploadButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Upload'**
+  String get uploadButton;
+
   /// No description provided for @submitText.
   ///
   /// In en, this message translates to:

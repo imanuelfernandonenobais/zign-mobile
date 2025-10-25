@@ -29,6 +29,8 @@
   "cameraPermissionTitle" : "Zign would like to access your camera",
   "cameraPermissionDesc" : "Allow this permission for this application to verify your identity",
   "cameraPermissionEnable" : "Enable Camera",
+  "uploadDocumentHeaderTitle" : "Upload Document",
+  "uploadButton" : "Upload",
 
   "submitText" : "Submit",
   "retakeText" : "Retake",

@@ -99,6 +99,12 @@ class AppLocalizationsId extends AppLocalizations {
   String get cameraPermissionEnable => 'Aktifkan Kamera';
 
   @override
+  String get uploadDocumentHeaderTitle => 'Unggah Dokumen';
+
+  @override
+  String get uploadButton => 'Unggah';
+
+  @override
   String get submitText => 'Kirim';
 
   @override

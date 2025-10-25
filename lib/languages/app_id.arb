@@ -29,6 +29,8 @@
   "cameraPermissionTitle" : "Zign ingin mengakses kamera Anda",
   "cameraPermissionDesc" : "Izinkan akses ini agar aplikasi dapat memverifikasi identitas Anda",
   "cameraPermissionEnable" : "Aktifkan Kamera",
+  "uploadDocumentHeaderTitle" : "Unggah Dokumen",
+  "uploadButton" : "Unggah",
 
   "submitText" : "Kirim",
   "retakeText" : "Ambil Ulang",

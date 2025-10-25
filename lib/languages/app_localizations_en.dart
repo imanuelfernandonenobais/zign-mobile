@@ -99,6 +99,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get cameraPermissionEnable => 'Enable Camera';
 
   @override
+  String get uploadDocumentHeaderTitle => 'Upload Document';
+
+  @override
+  String get uploadButton => 'Upload';
+
+  @override
   String get submitText => 'Submit';
 
   @override

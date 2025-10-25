@@ -2,14 +2,14 @@ import 'dart:ui';
 
 import 'package:flutter/material.dart';
 
-class DashedKtpPhotoPainter extends CustomPainter {
+class DashedPainter extends CustomPainter {
   final Color color;
   final double strokeWidth;
   final double dashWidth;
   final double dashSpace;
   final double radius;
 
-  DashedKtpPhotoPainter({
+  DashedPainter({
     this.color = Colors.grey,
     this.strokeWidth = 2.0,
     this.dashWidth = 8.0,
@@ -62,7 +62,7 @@ class DashedKtpPhotoPainter extends CustomPainter {
   @override
   bool shouldRepaint(covariant CustomPainter oldDelegate) {
     // Repaint hanya jika properti berubah
-    return oldDelegate is! DashedKtpPhotoPainter ||
+    return oldDelegate is! DashedPainter ||
         oldDelegate.color != color ||
         oldDelegate.strokeWidth != strokeWidth ||
         oldDelegate.dashWidth != dashWidth ||

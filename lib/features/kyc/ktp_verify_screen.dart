@@ -22,7 +22,7 @@ import 'package:zign/features/kyc/components/ktp_frame_painter.dart';
 import 'package:zign/gen/assets.gen.dart';
 import 'package:zign/languages/app_localizations.dart';
 
-import 'components/dashed_ktp_photo_painter.dart';
+import '../../common/dashed_painter.dart';
 import 'components/shutter_button.dart';
 
 class KtpVerifyScreen extends StatefulWidget {
@@ -457,7 +457,7 @@ class _KtpVerifyScanState extends State<KtpVerifyScreen> with WidgetsBindingObse
                       padding : const EdgeInsets.only(right : 24),
                       child : CustomPaint(
                         size : Size(80 , 104),
-                        painter: DashedKtpPhotoPainter(
+                        painter: DashedPainter(
                           color: AppColors.gray3,
                           strokeWidth: 2,
                           dashWidth: 8,
@@ -604,7 +604,7 @@ class _KtpVerifyScanState extends State<KtpVerifyScreen> with WidgetsBindingObse
                     padding : const EdgeInsets.only(right : 24),
                     child : CustomPaint(
                       size : Size(80 , 104),
-                      painter: DashedKtpPhotoPainter(
+                      painter: DashedPainter(
                         color: Colors.white,
                         strokeWidth: 2,
                         dashWidth: 8,
@@ -691,7 +691,8 @@ class _KtpVerifyScanState extends State<KtpVerifyScreen> with WidgetsBindingObse
                 Expanded(
                   child : CustomButton(
                     onPressed: (){
-                      context.pushNamed("faceLiveness");
+                      //context.pushNamed("faceLiveness");
+                      context.pushNamed("uploadDocument");
                     },
                     text : loc?.ktpVerifySkip ?? "",
                     buttonType: CustomButtonType.Secondary,
