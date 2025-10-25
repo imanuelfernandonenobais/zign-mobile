@@ -1,0 +1,32 @@
+name: chucker_flutter
+description: Chucker Flutter helps you inspect the HTTP(S) requests/responses. It stores data locally and provides a UI for inspecting network calls and sharing their content.
+version: 1.8.5
+repository: https://github.com/syedmurtaza108/chucker-flutter
+issue_tracker: https://github.com/syedmurtaza108/chucker-flutter/issues
+topics: [http, networking, chucker]
+funding:
+  - https://www.patreon.com/syedmurtaza
+
+environment:
+  sdk: ">=2.16.0 <4.0.0"
+
+dependencies:
+  chopper: ^8.0.2
+  dio: ^5.0.3
+  flutter:
+    sdk: flutter
+  flutter_localizations:
+    sdk: flutter
+  http: ^1.0.0
+  share_plus: ^11.0.0
+  shared_preferences: ^2.0.13
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  http_mock_adapter: ^0.6.0
+  very_good_analysis: ^7.0.0
+
+screenshots:
+  - description: Chucker Flutter Logo
+    path: screenshots/logo.png
