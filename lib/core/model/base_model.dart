@@ -21,7 +21,7 @@ class BaseModel<T> {
 }
 @JsonSerializable()
 class ErrorCode {
-  final int? code;
+  final String? code;
   ErrorCode({this.code});
   factory ErrorCode.fromJson(dynamic json) {
     return _$ErrorCodeFromJson(json);

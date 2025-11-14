@@ -542,6 +542,7 @@ class _KtpVerifyScanState extends State<KtpVerifyScreen> with WidgetsBindingObse
                         String base64WithPrefix = 'data:image/jpeg;base64,$base64Image';
                         //TODO Submit KTP as base64
                         //context.read<KycBloc>().add(KycKtpSubmitImageEvent(base64Image: base64WithPrefix));
+                        context.pushNamed("faceLiveness");
                       }
                   )
               ),
@@ -691,8 +692,8 @@ class _KtpVerifyScanState extends State<KtpVerifyScreen> with WidgetsBindingObse
                 Expanded(
                   child : CustomButton(
                     onPressed: (){
-                      //context.pushNamed("faceLiveness");
-                      context.pushNamed("uploadDocument");
+                      context.pushNamed("faceLiveness");
+                      //context.pushNamed("uploadDocument");
                     },
                     text : loc?.ktpVerifySkip ?? "",
                     buttonType: CustomButtonType.Secondary,

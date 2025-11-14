@@ -1,7 +1,13 @@
+import 'dart:io';
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:google_mlkit_face_detection/google_mlkit_face_detection.dart';
 import 'package:camera/camera.dart';
+import 'package:zign/common/base/custom_button.dart';
+import 'package:zign/common/core/constants/app_colors.dart';
+import 'package:zign/core/base/base_page.dart';
+import 'package:zign/languages/app_localizations.dart';
 
 class FaceDetectionPage extends StatefulWidget {
   const FaceDetectionPage({super.key});
@@ -21,9 +27,10 @@ class _FaceDetectionPageState extends State<FaceDetectionPage> {
 
   late CameraController cameraController;
   bool isCameraInitialized = false;
+  String? resultImagePath = null;
   bool isDetecting = false;
   bool isFrontCamera = true;
-  List<String> challengeActions = ['smile', 'blink', 'lookRight', 'lookLeft'];
+  List<String> challengeActions = ['smile', 'blink', 'lookRight', 'lookLeft' , 'neutral position'];
   int currentActionIndex = 0;
   bool waitingForNeutral = false;
 
@@ -36,7 +43,14 @@ class _FaceDetectionPageState extends State<FaceDetectionPage> {
   void initState() {
     super.initState();
     initializeCamera();
+    // 1. Pisahkan 'neutral position' dari list utama
+    challengeActions = ['smile', 'blink', 'lookRight', 'lookLeft'];
+
+    // 2. Acak aksi-aksi tersebut
     challengeActions.shuffle();
+
+    // 3. Tambahkan 'neutral position' sebagai langkah TERAKHIR
+    challengeActions.add('neutral position');
   }
 
   // Initialize the camera controller
@@ -139,15 +153,22 @@ class _FaceDetectionPageState extends State<FaceDetectionPage> {
         actionCompleted =
             face.headEulerAngleY != null && face.headEulerAngleY! > 10;
         break;
+      case 'neutral position':
+        actionCompleted = isNeutralPosition(face);
+        break;
     }
 
     if (actionCompleted) {
       currentActionIndex++;
       if (currentActionIndex >= challengeActions.length) {
         currentActionIndex = 0;
-        if (mounted) {
-          Navigator.pop(context, true);
-        }
+        final XFile file = await cameraController.takePicture();
+        setState(() {
+          resultImagePath = file.path;
+        });
+        // if (mounted) {
+        //   Navigator.pop(context, true);
+        // }
       } else {
         waitingForNeutral = true;
       }
@@ -174,79 +195,134 @@ class _FaceDetectionPageState extends State<FaceDetectionPage> {
     super.dispose();
   }
 
+  Widget _buildFaceLivenessArea(){
+    if(resultImagePath != null){
+      final loc = AppLocalizations.of(context);
+
+      final screenSize = MediaQuery.of(context).size;
+      final circleDiameter = screenSize.width * 0.8;
+
+      return Column(
+        children: [
+          Expanded(
+            child : Center(
+              child : Container(
+                width: 300,
+                height: 300,
+                child: ClipOval(
+                  child: Image.file(
+                    File(resultImagePath!),
+                    fit: BoxFit.cover,
+                  ),
+                ),
+              ),
+            )
+          ),
+          Padding(
+              padding : const EdgeInsets.symmetric(horizontal: 16, vertical: 16), // Tambah padding vertikal
+              child : Row(
+                children: [
+                  Expanded(
+                      child : CustomButton(
+                        onPressed: (){
+                          setState(() {
+                            resultImagePath = null;
+                          });
+                        },
+                        borderColor: AppColors.primaryColor,
+                        textColor: AppColors.primaryColor,
+                        text : loc?.retakeText ?? "",
+                        buttonType: CustomButtonType.Secondary,
+                      )
+                  ),
+                  const SizedBox(width : 8),
+                  Expanded(
+                      child : CustomButton(
+                          onPressed: (){
+                          },
+                          text : loc?.submitText ?? ""
+                      )
+                  )
+                ],
+              )
+          )
+        ],
+      );
+    }
+    return isCameraInitialized
+        ? Stack(
+      children: [
+        Positioned.fill(
+          child: CameraPreview(cameraController),
+        ),
+        CustomPaint(
+          painter: HeadMaskPainter(),
+          child: Container(),
+        ),
+        Positioned(
+          top: 16,
+          left: 16,
+          right: 16,
+          child: Container(
+            padding: const EdgeInsets.all(8),
+            color: Colors.black54,
+            child: Column(
+              children: [
+                Text(
+                  'Please ${getActionDescription(challengeActions[currentActionIndex])}',
+                  style: const TextStyle(
+                      color: Colors.white, fontSize: 18),
+                  textAlign: TextAlign.center,
+                ),
+                const SizedBox(height: 8),
+                Text(
+                  'Step ${currentActionIndex + 1} of ${challengeActions.length}',
+                  style: const TextStyle(
+                      color: Colors.white, fontSize: 16),
+                  textAlign: TextAlign.center,
+                ),
+              ],
+            ),
+          ),
+        ),
+        Positioned(
+          bottom: 16,
+          left: 16,
+          child: Container(
+            padding: const EdgeInsets.all(8),
+            color: Colors.black54,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  'Smile: ${smilingProbability != null ? (smilingProbability! * 100).toStringAsFixed(2) : 'N/A'}%',
+                  style: const TextStyle(color: Colors.white),
+                ),
+                Text(
+                  'Blink: ${leftEyeOpenProbability != null && rightEyeOpenProbability != null ? (((leftEyeOpenProbability! + rightEyeOpenProbability!) / 2) * 100).toStringAsFixed(2) : 'N/A'}%',
+                  style: const TextStyle(color: Colors.white),
+                ),
+                Text(
+                  'Look: ${headEulerAngleY != null ? headEulerAngleY!.toStringAsFixed(2) : 'N/A'}°',
+                  style: const TextStyle(color: Colors.white),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ],
+    )
+        : const Center(child: CircularProgressIndicator());
+  }
+
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(
-        backgroundColor: Colors.amberAccent,
-        toolbarHeight: 70,
-        centerTitle: true,
-        title: const Text("Verify Your Identity"),
-      ),
-      body: isCameraInitialized
-          ? Stack(
-        children: [
-          Positioned.fill(
-            child: CameraPreview(cameraController),
-          ),
-          CustomPaint(
-            painter: HeadMaskPainter(),
-            child: Container(),
-          ),
-          Positioned(
-            top: 16,
-            left: 16,
-            right: 16,
-            child: Container(
-              padding: const EdgeInsets.all(8),
-              color: Colors.black54,
-              child: Column(
-                children: [
-                  Text(
-                    'Please ${getActionDescription(challengeActions[currentActionIndex])}',
-                    style: const TextStyle(
-                        color: Colors.white, fontSize: 18),
-                    textAlign: TextAlign.center,
-                  ),
-                  const SizedBox(height: 8),
-                  Text(
-                    'Step ${currentActionIndex + 1} of ${challengeActions.length}',
-                    style: const TextStyle(
-                        color: Colors.white, fontSize: 16),
-                    textAlign: TextAlign.center,
-                  ),
-                ],
-              ),
-            ),
-          ),
-          Positioned(
-            bottom: 16,
-            left: 16,
-            child: Container(
-              padding: const EdgeInsets.all(8),
-              color: Colors.black54,
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    'Smile: ${smilingProbability != null ? (smilingProbability! * 100).toStringAsFixed(2) : 'N/A'}%',
-                    style: const TextStyle(color: Colors.white),
-                  ),
-                  Text(
-                    'Blink: ${leftEyeOpenProbability != null && rightEyeOpenProbability != null ? (((leftEyeOpenProbability! + rightEyeOpenProbability!) / 2) * 100).toStringAsFixed(2) : 'N/A'}%',
-                    style: const TextStyle(color: Colors.white),
-                  ),
-                  Text(
-                    'Look: ${headEulerAngleY != null ? headEulerAngleY!.toStringAsFixed(2) : 'N/A'}°',
-                    style: const TextStyle(color: Colors.white),
-                  ),
-                ],
-              ),
-            ),
-          ),
-        ],
-      )
-          : const Center(child: CircularProgressIndicator()),
+    return BasePage(
+      hideAppBar: false,
+      safeTop: true,
+      safeBottom: true,
+      title: 'Verify your identity',
+      child : _buildFaceLivenessArea()
     );
   }
 
@@ -261,6 +337,8 @@ class _FaceDetectionPageState extends State<FaceDetectionPage> {
         return 'look right';
       case 'lookLeft':
         return 'look left';
+      case 'neutral position':
+        return 'look straight and hold still';
       default:
         return '';
     }

@@ -33,7 +33,7 @@ class _SplashScreenState extends State<SplashScreen> {
                     child : Column(
                       mainAxisSize: MainAxisSize.min,
                       children: [
-                        getAssets(Assets.icons.zignLogo).toSvgPicture(width : 120 , height : 120)
+                        getAssets(Assets.images.zignLogo).toImage(width : 160 , height : 160)
                       ],
                     )
                 ),

@@ -105,6 +105,48 @@ class AppLocalizationsId extends AppLocalizations {
   String get uploadButton => 'Unggah';
 
   @override
+  String get hello => 'Halo';
+
+  @override
+  String get min8Chars => 'Minimal 8 Karakter';
+
+  @override
+  String get min1UpperCase => 'Minimal 1 Huruf Besar (A-Z)';
+
+  @override
+  String get min1SpecialChar => 'Minimal 1 Karakter Spesial (!@#\\\$...)';
+
+  @override
+  String get passMin8Chars => 'Password harus memiliki minimal 8 karakter.';
+
+  @override
+  String get passMin1UpperCase => 'Password harus memiliki minimal 1 huruf besar.';
+
+  @override
+  String get passMin1SpecialChar => 'Password harus memiliki minimal 1 karakter spesial.';
+
+  @override
+  String get registerFailedTitle => 'Wah, emailnya udah dipakai';
+
+  @override
+  String get registerFailedDesc => 'Kayaknya email ini udah terdaftar deh. Coba pakai yang lain, ya?';
+
+  @override
+  String get otpLoadingTitle => 'Memeriksa OTP';
+
+  @override
+  String get otpLoadingDesc => 'Mohon tunggu, hampir selesai.';
+
+  @override
+  String get otpFailedTitle => 'Nggak berhasil nih';
+
+  @override
+  String get otpFailedDesc => 'Kayaknya OTP-nya salah atau sudah kadaluarsa.';
+
+  @override
+  String get retry => 'Coba Lagi';
+
+  @override
   String get submitText => 'Kirim';
 
   @override

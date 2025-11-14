@@ -43,7 +43,7 @@ Object? _$nullableGenericToJson<T>(
     input == null ? null : toJson(input);
 
 ErrorCode _$ErrorCodeFromJson(Map<String, dynamic> json) => ErrorCode(
-      code: (json['code'] as num?)?.toInt(),
+      code: json['code'] as String?,
     );
 
 Map<String, dynamic> _$ErrorCodeToJson(ErrorCode instance) => <String, dynamic>{

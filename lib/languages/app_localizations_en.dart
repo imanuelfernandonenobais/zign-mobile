@@ -105,6 +105,48 @@ class AppLocalizationsEn extends AppLocalizations {
   String get uploadButton => 'Upload';
 
   @override
+  String get hello => 'Hello';
+
+  @override
+  String get min8Chars => 'Minimum 8 Characters';
+
+  @override
+  String get min1UpperCase => 'At Least 1 Uppercase Letter (A–Z)';
+
+  @override
+  String get min1SpecialChar => 'At Least 1 Special Character (!@#\$...)';
+
+  @override
+  String get passMin8Chars => 'Password must have at least 8 characters.';
+
+  @override
+  String get passMin1UpperCase => 'Password must have at least 1 uppercase letter.';
+
+  @override
+  String get passMin1SpecialChar => 'Password must have at least 1 special character.';
+
+  @override
+  String get registerFailedTitle => 'Oops, this email is already in use';
+
+  @override
+  String get registerFailedDesc => 'It looks like this email is already registered. Try using a different one, okay?';
+
+  @override
+  String get otpLoadingTitle => 'Checking OTP';
+
+  @override
+  String get otpLoadingDesc => 'Please wait, almost done.';
+
+  @override
+  String get otpFailedTitle => 'That didn’t work';
+
+  @override
+  String get otpFailedDesc => 'The OTP seems incorrect or has expired.';
+
+  @override
+  String get retry => 'Retry';
+
+  @override
   String get submitText => 'Submit';
 
   @override

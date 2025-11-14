@@ -1,4 +1,5 @@
 import 'package:flutter/cupertino.dart';
+import 'package:go_router/go_router.dart';
 import 'package:zign/common/base/custom_button.dart';
 import 'package:zign/common/core/constants/app_colors.dart';
 import 'package:zign/common/core/utils/assets_id.dart';
@@ -68,7 +69,7 @@ class _FaceLivenessVerificationState extends State<FaceLivenessVerification> {
                     Expanded(
                         child : CustomButton(
                             onPressed: (){
-
+                              context.pushNamed("faceVerification");
                             },
                             text : loc?.ktpVerifyNow ?? ""
                         )

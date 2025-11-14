@@ -287,6 +287,90 @@ abstract class AppLocalizations {
   /// **'Upload'**
   String get uploadButton;
 
+  /// No description provided for @hello.
+  ///
+  /// In en, this message translates to:
+  /// **'Hello'**
+  String get hello;
+
+  /// No description provided for @min8Chars.
+  ///
+  /// In en, this message translates to:
+  /// **'Minimum 8 Characters'**
+  String get min8Chars;
+
+  /// No description provided for @min1UpperCase.
+  ///
+  /// In en, this message translates to:
+  /// **'At Least 1 Uppercase Letter (A–Z)'**
+  String get min1UpperCase;
+
+  /// No description provided for @min1SpecialChar.
+  ///
+  /// In en, this message translates to:
+  /// **'At Least 1 Special Character (!@#\$...)'**
+  String get min1SpecialChar;
+
+  /// No description provided for @passMin8Chars.
+  ///
+  /// In en, this message translates to:
+  /// **'Password must have at least 8 characters.'**
+  String get passMin8Chars;
+
+  /// No description provided for @passMin1UpperCase.
+  ///
+  /// In en, this message translates to:
+  /// **'Password must have at least 1 uppercase letter.'**
+  String get passMin1UpperCase;
+
+  /// No description provided for @passMin1SpecialChar.
+  ///
+  /// In en, this message translates to:
+  /// **'Password must have at least 1 special character.'**
+  String get passMin1SpecialChar;
+
+  /// No description provided for @registerFailedTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Oops, this email is already in use'**
+  String get registerFailedTitle;
+
+  /// No description provided for @registerFailedDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'It looks like this email is already registered. Try using a different one, okay?'**
+  String get registerFailedDesc;
+
+  /// No description provided for @otpLoadingTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Checking OTP'**
+  String get otpLoadingTitle;
+
+  /// No description provided for @otpLoadingDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Please wait, almost done.'**
+  String get otpLoadingDesc;
+
+  /// No description provided for @otpFailedTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'That didn’t work'**
+  String get otpFailedTitle;
+
+  /// No description provided for @otpFailedDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'The OTP seems incorrect or has expired.'**
+  String get otpFailedDesc;
+
+  /// No description provided for @retry.
+  ///
+  /// In en, this message translates to:
+  /// **'Retry'**
+  String get retry;
+
   /// No description provided for @submitText.
   ///
   /// In en, this message translates to:
