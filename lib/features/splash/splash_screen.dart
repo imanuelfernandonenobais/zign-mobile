@@ -67,12 +67,12 @@ class _SplashScreenState extends State<SplashScreen> {
     await _requestNotificationPermission();
     Timer(const Duration(seconds: 2), () async {
       if (mounted) {
-        // if (await SecureStorage().readBool(AppConstants.IS_LOGGED_IN) == true) {
-        //   clearStackAndNavigate(context, "mainScreen");
-        // } else {
-        //   clearStackAndNavigate(context, "login");
-        // }
-        clearStackAndNavigate(context, "login");
+        if (await SecureStorage().readBool(AppConstants.IS_LOGGED_IN) == true) {
+          clearStackAndNavigate(context, "mainScreen");
+        } else {
+          clearStackAndNavigate(context, "login");
+        }
+        //clearStackAndNavigate(context, "login");
       }
     });
   }

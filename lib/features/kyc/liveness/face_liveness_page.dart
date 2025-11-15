@@ -6,6 +6,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:google_mlkit_face_detection/google_mlkit_face_detection.dart';
 import 'package:camera/camera.dart';
+import 'package:permission_handler/permission_handler.dart';
 import 'package:zign/common/base/custom_button.dart';
 import 'package:zign/common/utils/assets_id.dart';
 import 'package:zign/common/utils/font.dart';
@@ -27,7 +28,7 @@ class FaceLivenessPage extends StatefulWidget {
   _FaceLivenessPageState createState() => _FaceLivenessPageState();
 }
 
-class _FaceLivenessPageState extends State<FaceLivenessPage> {
+class _FaceLivenessPageState extends State<FaceLivenessPage> with WidgetsBindingObserver , TickerProviderStateMixin {
   final FaceDetector faceDetector = FaceDetector(
     options: FaceDetectorOptions(
         enableContours: true,
@@ -44,6 +45,10 @@ class _FaceLivenessPageState extends State<FaceLivenessPage> {
   List<String> challengeActions = ['smile', 'blink', 'lookRight', 'lookLeft' , 'neutral position'];
   int currentActionIndex = 0;
   bool waitingForNeutral = false;
+  bool _isCameraInitialized = false;
+  bool _isProcessing = false;
+  bool _changeToCamera = false;
+  bool _isCameraPermissionGranted = false;
 
   double? smilingProbability;
   double? leftEyeOpenProbability;
@@ -53,7 +58,7 @@ class _FaceLivenessPageState extends State<FaceLivenessPage> {
   @override
   void initState() {
     super.initState();
-    initializeCamera();
+    WidgetsBinding.instance.addObserver(this);
     // 1. Pisahkan 'neutral position' dari list utama
     challengeActions = ['smile', 'blink', 'lookRight', 'lookLeft'];
 
@@ -62,6 +67,11 @@ class _FaceLivenessPageState extends State<FaceLivenessPage> {
 
     // 3. Tambahkan 'neutral position' sebagai langkah TERAKHIR
     challengeActions.add('neutral position');
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    super.didChangeAppLifecycleState(state);
   }
 
   // Initialize the camera controller
@@ -203,15 +213,13 @@ class _FaceLivenessPageState extends State<FaceLivenessPage> {
     cameraController.stopImageStream();
     faceDetector.close();
     cameraController.dispose();
+    WidgetsBinding.instance.removeObserver(this);
     super.dispose();
   }
 
   Widget _buildFaceLivenessArea(BuildContext context){
     if(resultImagePath != null){
       final loc = AppLocalizations.of(context);
-
-      final screenSize = MediaQuery.of(context).size;
-      final circleDiameter = screenSize.width * 0.8;
 
       return Column(
         children: [
@@ -327,6 +335,227 @@ class _FaceLivenessPageState extends State<FaceLivenessPage> {
         : const Center(child: CircularProgressIndicator());
   }
 
+  Future<void> _checkAndRequestCameraPermission({bool fromIntroduction = true}) async {
+    final status = await Permission.camera.status;
+
+    if (status.isGranted) {
+      setState(() {
+        _isCameraPermissionGranted = true;
+      });
+      if(fromIntroduction){
+        setState(() {
+          _changeToCamera = true;
+        });
+        initializeCamera();
+      } else {
+        initializeCamera();
+      }
+    } else if (status.isPermanentlyDenied) {
+      if (mounted) _showPermissionRejectedSheet();
+    } else {
+      if (mounted) _showPermissionRequestDialog(context);
+    }
+  }
+
+  void _showPermissionRequestDialog(BuildContext context) {
+    showDialog(
+      context: context,
+      builder: (BuildContext context) {
+        return Dialog(
+            elevation: 0,
+            backgroundColor: Colors.white,
+            shape : RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(20),
+            ),
+            child : _buildDialogForPermissionRequest(context)
+        );
+      },
+    );
+  }
+
+  void _showPermissionRejectedSheet(){
+    final loc = AppLocalizations.of(context);
+    BottomSheetDialogStatus.show(
+        context,
+        icon: getAssets(Assets.icons.icCamera).toSvgPicture(width : 120 , height : 120),
+        titleText: Text(
+          loc?.cameraDeniedTitle ?? "",
+          textAlign: TextAlign.center,
+          style: AppFont.getFont(scale: AppFontTypeScale.titleLarge),
+        ),
+        subtitleText: Text(
+            loc?.cameraDeniedDesc ?? "",
+            textAlign: TextAlign.center,
+            style : AppFont.getFont(scale: AppFontTypeScale.bodyDefault)
+        ),
+        primaryButton: CustomButton(
+          onPressed:() async {
+            await openAppSettings();
+          },
+          text : loc?.openSettings ?? "",
+        )
+    );
+  }
+
+  Widget _buildDialogForPermissionRequest(BuildContext context) {
+    final loc = AppLocalizations.of(context);
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 20 , vertical: 20),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Align(
+              alignment: Alignment.center,
+              child : Icon(
+                Icons.camera_alt,
+                color: AppColors.primaryColor,
+                size: 100,
+              )
+          ),
+          const SizedBox(height : 16),
+          Text(
+            loc?.cameraPermissionTitle ?? "",
+            style: AppFont.getFont(scale: AppFontTypeScale.titleDefault),
+          ),
+          const SizedBox(height: 10),
+          Text(
+            loc?.cameraPermissionDesc ?? "",
+            style: AppFont.getFont(scale: AppFontTypeScale.bodySmall),
+          ),
+          const SizedBox(height : 16),
+          CustomButton(
+              onPressed: (){
+                Navigator.of(context).pop();
+                _handlePermissionRequest();
+              },
+              text : loc?.cameraPermissionEnable ?? ""
+          ),
+          const SizedBox(height : 10),
+          CustomButton(
+            onPressed: (){
+              Navigator.of(context).pop();
+              _showPermissionRejectedSheet();
+            },
+            text : loc?.cancelText ?? "",
+            borderColor: AppColors.primaryColor,
+            textColor: AppColors.primaryColor,
+            buttonType: CustomButtonType.Secondary,
+          )
+        ],
+      ),
+    );
+  }
+
+  Future<void> _handlePermissionRequest() async {
+    final status = await Permission.camera.request();
+
+    if (status.isGranted) {
+      if (!mounted) return;
+      setState(() {
+        _changeToCamera = true;
+      });
+      initializeCamera();
+    } else {
+      if (!mounted) return;
+      _showPermissionRejectedSheet();
+    }
+  }
+
+  Widget _buildFaceIntroduction(){
+    final loc = AppLocalizations.of(context);
+    return BasePage(
+        hideAppBar: true,
+        safeTop : true,
+        safeBottom: true,
+        child : Container(
+            padding : const EdgeInsets.symmetric(horizontal: 20 , vertical: 20),
+            child : Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                    loc?.faceVerifyScreenTitle ?? "",
+                    style : AppFont.getFont(scale: AppFontTypeScale.titleLarge)
+                ),
+                Expanded(
+                    child : Center(
+                        child : Column(
+                          crossAxisAlignment: CrossAxisAlignment.center,
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            getAssets(Assets.icons.userVerification).toSvgPicture(width : 120 , height : 120),
+                            Text(
+                                loc?.faceVerifyTitle ?? "",
+                                style : AppFont.getFont(scale: AppFontTypeScale.titleLarge)
+                            ),
+                            const SizedBox(height : 8),
+                            Text(
+                                loc?.faceVerifyDesc ?? "",
+                                style : AppFont.getFont(scale: AppFontTypeScale.bodyDefault)
+                            )
+                          ],
+                        )
+                    )
+                ),
+                Row(
+                  children: [
+                    Expanded(
+                        child : CustomButton(
+                          onPressed: (){
+                            context.pushNamed("mainScreen");
+                          },
+                          text : loc?.ktpVerifySkip ?? "",
+                          buttonType: CustomButtonType.Secondary,
+                          textColor: AppColors.primaryColor,
+                          borderColor: AppColors.primaryColor,
+                        )
+                    ),
+                    const SizedBox(width : 8),
+                    Expanded(
+                        child : CustomButton(
+                            onPressed: (){
+                              _checkAndRequestCameraPermission();
+                            },
+                            text : loc?.ktpVerifyNow ?? ""
+                        )
+                    ),
+                  ],
+                )
+              ],
+            )
+        )
+    );
+  }
+
+  void _backLogic(){
+    if(resultImagePath?.isNotEmpty == true){
+      setState(() {
+        resultImagePath = null;
+      });
+    } else if(_changeToCamera){
+      setState(() {
+        _changeToCamera = false;
+      });
+    }
+  }
+
+  Widget _buildFaceLiveness(BuildContext context){
+    return BasePage(
+        hideAppBar: false,
+        safeTop: true,
+        safeBottom: true,
+        title: 'Verify your identity',
+        onLeftClick: (){
+          _backLogic();
+        },
+        onBackPressed: () async {
+          _backLogic();
+          return false;
+        },
+        child : _buildFaceLivenessArea(context)
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final loc = AppLocalizations.of(context);
@@ -379,13 +608,7 @@ class _FaceLivenessPageState extends State<FaceLivenessPage> {
         },
         child : BlocBuilder<KycBloc , KycState>(
           builder : (context , state){
-            return BasePage(
-                hideAppBar: false,
-                safeTop: true,
-                safeBottom: true,
-                title: 'Verify your identity',
-                child : _buildFaceLivenessArea(context)
-            );
+            return _changeToCamera ? _buildFaceLiveness(context) : _buildFaceIntroduction();
           }
         )
       )

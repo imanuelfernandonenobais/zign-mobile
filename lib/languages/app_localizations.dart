@@ -514,6 +514,24 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Cancel'**
   String get cancelText;
+
+  /// No description provided for @cameraDeniedTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Oops, no camera access'**
+  String get cameraDeniedTitle;
+
+  /// No description provided for @cameraDeniedDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Please enable your camera access in your settings to finish verification'**
+  String get cameraDeniedDesc;
+
+  /// No description provided for @openSettings.
+  ///
+  /// In en, this message translates to:
+  /// **'Open Settings'**
+  String get openSettings;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

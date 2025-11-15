@@ -217,4 +217,13 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get cancelText => 'Batal';
+
+  @override
+  String get cameraDeniedTitle => 'Oops, akses kamera ditolak';
+
+  @override
+  String get cameraDeniedDesc => 'Silakan aktifkan akses kamera di pengaturan kamu untuk menyelesaikan verifikasi';
+
+  @override
+  String get openSettings => 'Buka Pengaturan';
 }

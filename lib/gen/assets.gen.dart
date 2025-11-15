@@ -15,6 +15,9 @@ class $AssetsIconsGen {
   /// File path: assets/icons/arrow_back_icon_black.svg
   String get arrowBackIconBlack => 'assets/icons/arrow_back_icon_black.svg';
 
+  /// File path: assets/icons/ic_camera.svg
+  String get icCamera => 'assets/icons/ic_camera.svg';
+
   /// File path: assets/icons/ic_failed.svg
   String get icFailed => 'assets/icons/ic_failed.svg';
 
@@ -36,6 +39,7 @@ class $AssetsIconsGen {
   /// List of all assets
   List<String> get values => [
         arrowBackIconBlack,
+        icCamera,
         icFailed,
         icHourglass,
         icKtpFind,

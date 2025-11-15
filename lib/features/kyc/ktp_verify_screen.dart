@@ -80,12 +80,6 @@ class _KtpVerifyScanState extends State<KtpVerifyScreen> with WidgetsBindingObse
       _initializeCamera();
     }
     super.didChangeAppLifecycleState(state);
-    if (state == AppLifecycleState.resumed) {
-      //context.read<KycBloc>().add(KycKtpPollingResumedEvent());
-    } else if (state == AppLifecycleState.paused) {
-      //context.read<KycBloc>().add(KycKtpPollingPausedEvent());
-    }
-
   }
   // Touch to focus utilities
   void _initializeTouchToFocusVariables(){
@@ -243,27 +237,26 @@ class _KtpVerifyScanState extends State<KtpVerifyScreen> with WidgetsBindingObse
 
   void _showPermissionRejectedSheet(){
     final loc = AppLocalizations.of(context);
-    //TODO Add Sheet if permissions rejected
-    // BottomSheetDialogStatus.show(
-    //     context,
-    //     icon: getAssets(Assets.icons.icCamera).toSvgPicture(width : 120 , height : 120),
-    //     titleText: Text(
-    //       loc?.ktpVerifyCameraDeniedTitle ?? "",
-    //       textAlign: TextAlign.center,
-    //       style: AppFont.getFont(scale: AppFontTypeScale.titleLarge),
-    //     ),
-    //     subtitleText: Text(
-    //         loc?.ktpVerifyCameraDeniedDesc ?? "",
-    //         textAlign: TextAlign.center,
-    //         style : AppFont.getFont(scale: AppFontTypeScale.bodyDefault)
-    //     ),
-    //     primaryButton: CustomButton(
-    //       onPressed:(){
-    //         Navigator.pop(context);
-    //       },
-    //       text : loc?.ktpVerifyCameraOpenSettings ?? "",
-    //     )
-    // );
+    BottomSheetDialogStatus.show(
+        context,
+        icon: getAssets(Assets.icons.icCamera).toSvgPicture(width : 120 , height : 120),
+        titleText: Text(
+          loc?.cameraDeniedTitle ?? "",
+          textAlign: TextAlign.center,
+          style: AppFont.getFont(scale: AppFontTypeScale.titleLarge),
+        ),
+        subtitleText: Text(
+            loc?.cameraDeniedDesc ?? "",
+            textAlign: TextAlign.center,
+            style : AppFont.getFont(scale: AppFontTypeScale.bodyDefault)
+        ),
+        primaryButton: CustomButton(
+          onPressed:() async {
+            await openAppSettings();
+          },
+          text : loc?.openSettings ?? "",
+        )
+    );
   }
 
   Future<void> _takeAndCropPicture() async {
@@ -783,7 +776,7 @@ class _KtpVerifyScanState extends State<KtpVerifyScreen> with WidgetsBindingObse
           } else if(state.loading.status == ProcessingStatus.success){
             BottomSheetDialogStatus.dismiss(context);
             await Future.delayed(const Duration(milliseconds: 300));
-            context.pushNamed("faceLiveness");
+            context.pushNamed("faceVerification");
           } else if(state.loading.status == ProcessingStatus.failure){
             BottomSheetDialogStatus.dismiss(context);
             if(state.loading.error?.code == ErrorConstants.USER_ALREADY_VERIFIED){

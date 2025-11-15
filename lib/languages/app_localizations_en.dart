@@ -217,4 +217,13 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get cancelText => 'Cancel';
+
+  @override
+  String get cameraDeniedTitle => 'Oops, no camera access';
+
+  @override
+  String get cameraDeniedDesc => 'Please enable your camera access in your settings to finish verification';
+
+  @override
+  String get openSettings => 'Open Settings';
 }

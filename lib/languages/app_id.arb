@@ -69,5 +69,8 @@
 
   "submitText" : "Kirim",
   "retakeText" : "Ambil Ulang",
-  "cancelText" : "Batal"
+  "cancelText" : "Batal",
+  "cameraDeniedTitle": "Oops, akses kamera ditolak",
+  "cameraDeniedDesc": "Silakan aktifkan akses kamera di pengaturan kamu untuk menyelesaikan verifikasi",
+  "openSettings" : "Buka Pengaturan"
 }

@@ -5,7 +5,6 @@ import 'package:zign/features/auth/register_screen.dart';
 import 'package:zign/features/document/upload_document_screen.dart';
 import 'package:zign/features/email/mail_verification_screen.dart';
 import 'package:zign/features/kyc/ktp_verify_screen.dart';
-import 'package:zign/features/kyc/liveness/face_liveness_instruction.dart';
 import 'package:zign/features/main/main_screen.dart';
 import 'package:zign/features/splash/splash_screen.dart';
 
@@ -39,11 +38,6 @@ class AppRouter {
         name : 'ktpVerify',
         path : '/ktpVerify',
         builder : (context , state) => KtpVerifyScreen()
-      ),
-      GoRoute(
-        name : 'faceLiveness',
-        path : '/faceLiveness',
-        builder : (context , state) => FaceLivenessVerification()
       ),
       GoRoute(
         name : 'faceVerification',
