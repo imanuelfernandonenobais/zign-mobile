@@ -8,7 +8,7 @@ import 'package:zign/common/base/custom_button.dart';
 import 'package:zign/routes/app_router.dart';
 import 'common/base/custom_textfield.dart';
 import 'common/core/constants/app_colors.dart';
-import 'face_detection_page.dart';
+import 'features/kyc/liveness/face_liveness_page.dart';
 import 'package:camera/camera.dart';
 
 import 'injection.dart';

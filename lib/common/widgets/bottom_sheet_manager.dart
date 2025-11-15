@@ -11,10 +11,10 @@ class BottomSheetManager {
     _processNext();
   }
 
-  static Future<void> dismiss(BuildContext context) async {
+  static Future<void> dismiss(BuildContext context , {int? delayInMills}) async {
     if (_isShowingBottomSheet) {
       try {
-        await Future.delayed(Duration(milliseconds: 300), () {
+        await Future.delayed(Duration(milliseconds: delayInMills ?? 300), () {
           if (context.mounted) {
             Navigator.pop(context);
           }

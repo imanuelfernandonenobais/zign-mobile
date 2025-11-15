@@ -48,7 +48,7 @@ class _MailVerificationScreenState extends State<MailVerificationScreen> {
     return BlocProvider(
       create : (context) => getIt<MailBloc>(),
       child : BlocListener<MailBloc , MailState>(
-        listener : (context , state){
+        listener : (context , state) async {
           if(state.loading.status == ProcessingStatus.processing){
             BottomSheetDialogStatus.show(
               context,
@@ -66,6 +66,7 @@ class _MailVerificationScreenState extends State<MailVerificationScreen> {
             );
           } else if(state.loading.status == ProcessingStatus.success){
             BottomSheetDialogStatus.dismiss(context);
+            await Future.delayed(const Duration(milliseconds: 300));
             context.pushNamed("ktpVerify");
           } else if(state.loading.status == ProcessingStatus.failure){
             BottomSheetDialogStatus.dismiss(context);
@@ -116,7 +117,8 @@ class _MailVerificationScreenState extends State<MailVerificationScreen> {
                             CustomButton(
                                 isEnabled: enabledButton,
                                 onPressed: (){
-                                  context.read<MailBloc>().add(MailVerifyOtpEvent(email: widget.email, otp: _otpController.text));
+                                  //context.read<MailBloc>().add(MailVerifyOtpEvent(email: widget.email, otp: _otpController.text));
+                                  context.pushNamed("ktpVerify");
                                 },
                                 text : loc?.continueText ?? ""
                             )

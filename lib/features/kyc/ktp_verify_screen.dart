@@ -43,7 +43,8 @@ class _KtpVerifyScanState extends State<KtpVerifyScreen> with WidgetsBindingObse
   late AnimationController _focusAnimationController;
   late Animation<double> _focusAnimation;
 
-  String croppedImagePath = "";
+  String croppedKtpImagePath = ""; // Untuk crop KTP penuh
+  String croppedSignatureImagePath = ""; // Untuk crop tanda tangan
   String fullImagePath = "";
   //late final KycBloc _kycBloc;
 
@@ -76,7 +77,7 @@ class _KtpVerifyScanState extends State<KtpVerifyScreen> with WidgetsBindingObse
       _disposeCamera();
     } else if (state == AppLifecycleState.resumed &&
         _isCameraPermissionGranted &&
-        croppedImagePath.isEmpty) {
+        croppedKtpImagePath.isEmpty) {
       _initializeCamera();
     }
     super.didChangeAppLifecycleState(state);
@@ -316,14 +317,15 @@ class _KtpVerifyScanState extends State<KtpVerifyScreen> with WidgetsBindingObse
       final imageBytes = await imageFile.readAsBytes();
       final img.Image originalImage = img.decodeImage(imageBytes)!;
 
-      // Get the property device and camera
+      // =======================================================================
+      // PENGATURAN UMUM (Sama untuk kedua crop)
+      // =======================================================================
       final screenWidth = MediaQuery.of(context).size.width;
       final screenHeight = MediaQuery.of(context).size.height;
       final previewWidth = _cameraController!.value.previewSize!.height;
       final previewHeight = _cameraController!.value.previewSize!.width;
       final imageWidth = originalImage.width;
 
-      // Calculate the scale of preview to fill the screen
       final screenAspectRatio = screenWidth / screenHeight;
       final previewAspectRatio = previewWidth / previewHeight;
 
@@ -336,45 +338,92 @@ class _KtpVerifyScanState extends State<KtpVerifyScreen> with WidgetsBindingObse
       final scaledPreviewWidth = previewWidth * scale;
       final scaledPreviewHeight = previewHeight * scale;
 
-      // Calculate the offset (The part cutted by the BoxFit.cover)
       final offsetX = (scaledPreviewWidth - screenWidth) / 2.0;
       final offsetY = (scaledPreviewHeight - screenHeight) / 2.0;
 
-      // The position of KTP's frame on the screen
+      final imageScale = imageWidth / scaledPreviewWidth;
+
+      final Directory tempDir = await getTemporaryDirectory();
+      final int timestamp = DateTime.now().millisecondsSinceEpoch;
+
+      // =======================================================================
+      // CROP 1: KTP PENUH (Logika Asli Anda)
+      // =======================================================================
+
+      // Posisi frame KTP di layar
       final frameXOnScreen = (screenWidth - AppConstants.ktpFrameWidth) / 2.0;
       final frameYOnScreen = (screenHeight - AppConstants.ktpFrameHeight) / 2.0;
 
-      // Translate the frame's position on the screen to the preview that has been scaled
+      // Terjemahkan ke preview
       final frameXInPreview = frameXOnScreen + offsetX;
       final frameYInPreview = frameYOnScreen + offsetY;
 
-      // Calculate scale of the preview to the real image
-      final imageScale = imageWidth / scaledPreviewWidth;
+      // Terjemahkan ke gambar asli
+      final cropX_ktp = (frameXInPreview * imageScale).round();
+      final cropY_ktp = (frameYInPreview * imageScale).round();
+      final cropWidth_ktp = (AppConstants.ktpFrameWidth * imageScale).round();
+      final cropHeight_ktp = (AppConstants.ktpFrameHeight * imageScale).round();
 
-      // Translate the posision from the preview to the real time
-      final cropX = (frameXInPreview * imageScale).round();
-      final cropY = (frameYInPreview * imageScale).round();
-      final cropWidth = (AppConstants.ktpFrameWidth * imageScale).round();
-      final cropHeight = (AppConstants.ktpFrameHeight * imageScale).round();
-
-      // Do the crop
-      final img.Image croppedImage = img.copyCrop(
+      // Lakukan crop KTP
+      final img.Image croppedKtpImage = img.copyCrop(
         originalImage,
-        x: cropX,
-        y: cropY,
-        width: cropWidth,
-        height: cropHeight,
+        x: cropX_ktp,
+        y: cropY_ktp,
+        width: cropWidth_ktp,
+        height: cropHeight_ktp,
       );
 
-      // Save and show the result
-      final Directory tempDir = await getTemporaryDirectory();
-      final String croppedFilePath = '${tempDir.path}/cropped_ktp_${DateTime.now().millisecondsSinceEpoch}.jpg';
-      await File(croppedFilePath).writeAsBytes(img.encodeJpg(croppedImage));
+      // Simpan gambar KTP
+      final String croppedKtpFilePath = '${tempDir.path}/cropped_ktp_$timestamp.jpg';
+      await File(croppedKtpFilePath).writeAsBytes(img.encodeJpg(croppedKtpImage));
 
+      // =======================================================================
+      // CROP 2: TANDA TANGAN (Logika Baru)
+      // =======================================================================
+
+      const double dashedBoxWidth = 80.0;
+      const double dashedBoxHeight = 104.0;
+      const double dashedBoxPaddingRight = 24.0;
+
+      // Posisi relatif di dalam frame KTP
+      final dashedBoxX_relative = AppConstants.ktpFrameWidth - dashedBoxPaddingRight - dashedBoxWidth;
+      final dashedBoxY_relative = (AppConstants.ktpFrameHeight - dashedBoxHeight) / 2.0;
+
+      // Posisi absolut di layar
+      final dashedBoxXOnScreen = frameXOnScreen + dashedBoxX_relative;
+      final dashedBoxYOnScreen = frameYOnScreen + dashedBoxY_relative;
+
+      // Terjemahkan ke preview
+      final dashedBoxXInPreview = dashedBoxXOnScreen + offsetX;
+      final dashedBoxYInPreview = dashedBoxYOnScreen + offsetY;
+
+      // Terjemahkan ke gambar asli
+      final cropX_sig = (dashedBoxXInPreview * imageScale).round();
+      final cropY_sig = (dashedBoxYInPreview * imageScale).round();
+      final cropWidth_sig = (dashedBoxWidth * imageScale).round();
+      final cropHeight_sig = (dashedBoxHeight * imageScale).round();
+
+      // Lakukan crop tanda tangan
+      final img.Image croppedSignatureImage = img.copyCrop(
+        originalImage,
+        x: cropX_sig,
+        y: cropY_sig,
+        width: cropWidth_sig,
+        height: cropHeight_sig,
+      );
+
+      // Simpan gambar tanda tangan
+      final String croppedSignatureFilePath = '${tempDir.path}/cropped_signature_$timestamp.jpg';
+      await File(croppedSignatureFilePath).writeAsBytes(img.encodeJpg(croppedSignatureImage));
+
+      // =======================================================================
+      // UPDATE STATE dengan DUA path
+      // =======================================================================
       if (mounted) {
         setState(() {
           fullImagePath = originalPath;
-          croppedImagePath = croppedFilePath;
+          croppedKtpImagePath = croppedKtpFilePath;
+          croppedSignatureImagePath = croppedSignatureFilePath;
         });
       }
 
@@ -415,7 +464,7 @@ class _KtpVerifyScanState extends State<KtpVerifyScreen> with WidgetsBindingObse
   }
 
   Widget _buildCameraPreview(){
-    if (_isCameraPermissionGranted && croppedImagePath.isEmpty) {
+    if (_isCameraPermissionGranted && croppedKtpImagePath.isEmpty) {
       if (_isCameraInitialized && _cameraController != null) {
         return SizedBox.expand(
           child: FittedBox(
@@ -508,7 +557,7 @@ class _KtpVerifyScanState extends State<KtpVerifyScreen> with WidgetsBindingObse
     return SafeArea(
       child: Stack(
         children: [
-          if(croppedImagePath.isEmpty)
+          if(croppedKtpImagePath.isEmpty)
             Padding(
               padding: const EdgeInsets.only(left: 16, right: 16, top: 8),
               child: Text(
@@ -525,20 +574,20 @@ class _KtpVerifyScanState extends State<KtpVerifyScreen> with WidgetsBindingObse
             padding: const EdgeInsets.only(bottom: 8),
             child: Align(
               alignment: Alignment.bottomCenter,
-              child: croppedImagePath.isEmpty ? ShutterButton(onPressed: _takeAndCropPicture)
+              child: croppedKtpImagePath.isEmpty ? ShutterButton(onPressed: _takeAndCropPicture)
                   :
               Padding(
                   padding : const EdgeInsets.symmetric(horizontal: 20),
                   child : _buildRetakeSubmit(
                       retake : () {
                         setState(() {
-                          croppedImagePath = "";
+                          croppedKtpImagePath = "";
                         });
                         _initializeCamera();
                       },
                       submit : () async {
                         //TODO Move to the new screen
-                        String base64Image = await imageFileToBase64(croppedImagePath);
+                        String base64Image = await imageFileToBase64(croppedKtpImagePath);
                         String base64WithPrefix = 'data:image/jpeg;base64,$base64Image';
                         //TODO Submit KTP as base64
                         //context.read<KycBloc>().add(KycKtpSubmitImageEvent(base64Image: base64WithPrefix));
@@ -693,7 +742,6 @@ class _KtpVerifyScanState extends State<KtpVerifyScreen> with WidgetsBindingObse
                   child : CustomButton(
                     onPressed: (){
                       context.pushNamed("faceLiveness");
-                      //context.pushNamed("uploadDocument");
                     },
                     text : loc?.ktpVerifySkip ?? "",
                     buttonType: CustomButtonType.Secondary,
@@ -736,7 +784,7 @@ class _KtpVerifyScanState extends State<KtpVerifyScreen> with WidgetsBindingObse
         children: [
           _buildCameraPreview(),
           _buildTheHoleOfCameraPreview(),
-          if(croppedImagePath.isEmpty)
+          if(croppedKtpImagePath.isEmpty)
             _buildHandleTapToFocusAndKtpFrame(),
           _buildCameraUtilities(context),
           if (_isProcessing)

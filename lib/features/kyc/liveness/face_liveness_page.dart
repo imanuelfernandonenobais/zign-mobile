@@ -9,14 +9,14 @@ import 'package:zign/common/core/constants/app_colors.dart';
 import 'package:zign/core/base/base_page.dart';
 import 'package:zign/languages/app_localizations.dart';
 
-class FaceDetectionPage extends StatefulWidget {
-  const FaceDetectionPage({super.key});
+class FaceLivenessPage extends StatefulWidget {
+  const FaceLivenessPage({super.key});
 
   @override
-  _FaceDetectionPageState createState() => _FaceDetectionPageState();
+  _FaceLivenessPageState createState() => _FaceLivenessPageState();
 }
 
-class _FaceDetectionPageState extends State<FaceDetectionPage> {
+class _FaceLivenessPageState extends State<FaceLivenessPage> {
   final FaceDetector faceDetector = FaceDetector(
     options: FaceDetectorOptions(
         enableContours: true,

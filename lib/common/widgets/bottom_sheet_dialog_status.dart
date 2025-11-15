@@ -40,8 +40,8 @@ class BottomSheetDialogStatus extends StatelessWidget {
     );
   }
 
-  static Future<void> dismiss(BuildContext context) async {
-    return await BottomSheetManager.dismiss(context);
+  static Future<void> dismiss(BuildContext context , {int? delayInMills}) async {
+    return await BottomSheetManager.dismiss(context , delayInMills: delayInMills);
   }
 
   static void showDefault(

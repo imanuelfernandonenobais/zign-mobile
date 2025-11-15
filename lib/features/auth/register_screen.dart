@@ -107,12 +107,13 @@ class _RegisterScreenState extends State<RegisterScreen> {
         isEnabled: enabledButton,
         onPressed: (){
           if (enabledButton) {
-            context.read<AuthBloc>().add(AuthRegisterEvent(
-                email : _mailController.text,
-                password: _passwordController.text,
-                confirm_password: _passwordController.text,
-                name: _nameController.text
-            ));
+            // context.read<AuthBloc>().add(AuthRegisterEvent(
+            //     email : _mailController.text,
+            //     password: _passwordController.text,
+            //     confirm_password: _passwordController.text,
+            //     name: _nameController.text
+            // ));
+            context.pushNamed("mailVerification" , extra: _mailController.text);
           }
         },
         text: loc?.continueText ?? "");
