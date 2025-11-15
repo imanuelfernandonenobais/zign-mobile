@@ -20,11 +20,30 @@ class AuthBloc extends BaseBloc<AuthEvent , AuthState> {
   );
   @override
   void bindEvent() {
+    on<AuthLoginEvent>(_loginEvent);
     on<AuthRegisterEvent>(_registerEvent);
+  }
+  FutureOr<void> _loginEvent(AuthLoginEvent event , Emitter<AuthState> emit) async {
+    emit(state.copyWith(
+      loading: ProcessingState(status: ProcessingStatus.processing)
+    ));
+    final response = await _repository.login(
+      email : event.email,
+      password: event.password
+    );
+    if(response.success == true){
+      emit(state.copyWith(
+        loading: ProcessingState(status: ProcessingStatus.success)
+      ));
+    } else {
+      emit(state.copyWith(
+        loading: ProcessingState(status: ProcessingStatus.failure)
+      ));
+    }
   }
   FutureOr<void> _registerEvent(AuthRegisterEvent event , Emitter<AuthState> emit) async {
     emit(state.copyWith(
-      registerLoading: ProcessingState(status: ProcessingStatus.processing)
+      loading: ProcessingState(status: ProcessingStatus.processing)
     ));
     final response = await _repository.register(
       email : event.email,
@@ -34,11 +53,11 @@ class AuthBloc extends BaseBloc<AuthEvent , AuthState> {
     );
     if(response.success == true){
       emit(state.copyWith(
-        registerLoading: ProcessingState(status: ProcessingStatus.success)
+          loading: ProcessingState(status: ProcessingStatus.success)
       ));
     } else {
       emit(state.copyWith(
-        registerLoading: ProcessingState(status: ProcessingStatus.failure , error: ProcessingErrorInfo(code: response.error?.code, message: ""))
+          loading: ProcessingState(status: ProcessingStatus.failure , error: ProcessingErrorInfo(code: response.error?.code, message: ""))
       ));
     }
   }

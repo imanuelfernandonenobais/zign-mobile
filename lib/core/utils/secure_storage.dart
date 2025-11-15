@@ -24,4 +24,18 @@ class SecureStorage {
   Future<void> clear() async {
     await _storage.deleteAll();
   }
+
+  // -------------------------
+  // BOOLEAN SUPPORT
+  // -------------------------
+
+  Future<void> writeBool(String key, bool value) async {
+    await _storage.write(key: key, value: value.toString());
+  }
+
+  Future<bool?> readBool(String key) async {
+    final value = await _storage.read(key: key);
+    if (value == null) return null;
+    return value.toLowerCase() == 'true';
+  }
 }

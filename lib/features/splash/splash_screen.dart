@@ -6,6 +6,8 @@ import 'package:permission_handler/permission_handler.dart';
 import 'package:zign/common/utils/assets_id.dart';
 import 'package:zign/common/utils/font.dart';
 import 'package:zign/common/utils/utils.dart';
+import 'package:zign/core/constants/app_constants.dart';
+import 'package:zign/core/utils/secure_storage.dart';
 import 'package:zign/gen/assets.gen.dart';
 import 'package:zign/languages/app_localizations.dart';
 
@@ -65,12 +67,12 @@ class _SplashScreenState extends State<SplashScreen> {
     await _requestNotificationPermission();
     Timer(const Duration(seconds: 2), () async {
       if (mounted) {
-        clearStackAndNavigate(context, 'login');
-        // if (await utils.isLoggedIn()) {
-        //   utils.clearStackAndNavigate(context, "mainScreen");
+        // if (await SecureStorage().readBool(AppConstants.IS_LOGGED_IN) == true) {
+        //   clearStackAndNavigate(context, "mainScreen");
         // } else {
-        //   utils.clearStackAndNavigate(context, "login");
+        //   clearStackAndNavigate(context, "login");
         // }
+        clearStackAndNavigate(context, "login");
       }
     });
   }

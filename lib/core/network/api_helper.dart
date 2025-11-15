@@ -22,7 +22,7 @@ class ApiHelper {
           final path = options.path;
 
           if (ApiEndpoint.isNeedAuthToken(path)) {
-            final authToken = await SecureStorage().read(AppConstants.AUTH_TOKEN);
+            final authToken = await SecureStorage().read(AppConstants.ACCESS_TOKEN);
             if (authToken != null && authToken.isNotEmpty) {
               options.headers['Authorization'] = 'Bearer $authToken';
             }

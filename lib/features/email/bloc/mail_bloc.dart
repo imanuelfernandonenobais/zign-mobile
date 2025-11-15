@@ -37,7 +37,7 @@ class MailBloc extends BaseBloc<MailEvent , MailState> {
       otp : event.otp
     );
     if(response.success == true){
-      await SecureStorage().write(AppConstants.AUTH_TOKEN, response.data?.token ?? "");
+      await SecureStorage().write(AppConstants.ACCESS_TOKEN, response.data?.token ?? "");
       emit(state.copyWith(
         loading: ProcessingState(status: ProcessingStatus.success)
       ));

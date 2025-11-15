@@ -126,6 +126,18 @@ class AppLocalizationsId extends AppLocalizations {
   String get passMin1SpecialChar => 'Password harus memiliki minimal 1 karakter spesial.';
 
   @override
+  String get loginLoadingTitle => 'Lagi Masuk…';
+
+  @override
+  String get loginLoadingDesc => 'Tunggu sebentar ya, lagi ngecek akun kamu.';
+
+  @override
+  String get loginFailedTitle => 'Oops, Belum Bisa Masuk';
+
+  @override
+  String get loginFailedDesc => 'Sepertinya ada yang salah. Yuk coba lagi.';
+
+  @override
   String get registerLoadingTitle => 'Lagi Buat Akun Buat Kamu…';
 
   @override
@@ -166,6 +178,33 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get ktpTiedDesc => 'Kayaknya KTP ini sudah pernah dipakai. Kalau merasa belum, hubungi kami.';
+
+  @override
+  String get faceLoadingTitle => 'Lagi Cek Wajah Kamu…';
+
+  @override
+  String get faceLoadingDesc => 'Santai dulu ya, prosesnya sebentar kok.';
+
+  @override
+  String get faceFailedTitle => 'Hmm… Wajah Nggak Kebaca';
+
+  @override
+  String get faceFailedDesc => 'Coba ulangi ya, pastikan wajahmu jelas di kamera.';
+
+  @override
+  String get faceSmile => 'Silakan tersenyum';
+
+  @override
+  String get faceBlink => 'Silakan kedipkan mata';
+
+  @override
+  String get faceLookLeft => 'Silakan lihat ke kiri';
+
+  @override
+  String get faceLookRight => 'Silakan lihat ke kanan';
+
+  @override
+  String get faceHoldStill => 'Silakan lihat lurus dan tetap diam';
 
   @override
   String get retry => 'Coba Lagi';

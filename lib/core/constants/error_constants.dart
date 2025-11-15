@@ -1,3 +1,4 @@
 class ErrorConstants {
   static const USER_ALREADY_VERIFIED = "USER_ALREADY_VERIFIED";
+  static const INVALID_EMAIL_OR_PASSWORD = "INVALID_EMAIL_OR_PASSWORD";
 }

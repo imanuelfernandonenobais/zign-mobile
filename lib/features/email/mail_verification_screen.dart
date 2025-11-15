@@ -8,6 +8,8 @@ import 'package:zign/common/utils/assets_id.dart';
 import 'package:zign/common/utils/font.dart';
 import 'package:zign/common/widgets/bottom_sheet_dialog_status.dart';
 import 'package:zign/core/base/state/processing_state.dart';
+import 'package:zign/core/constants/app_constants.dart';
+import 'package:zign/core/utils/secure_storage.dart';
 import 'package:zign/features/email/bloc/mail_bloc.dart';
 import 'package:zign/features/email/bloc/mail_event.dart';
 import 'package:zign/features/email/bloc/mail_state.dart';
@@ -15,9 +17,21 @@ import 'package:zign/gen/assets.gen.dart';
 import 'package:zign/injection.dart';
 import 'package:zign/languages/app_localizations.dart';
 
-class MailVerificationScreen extends StatefulWidget {
+enum VerificationTypes {
+  LOGIN,
+  REGISTER
+}
+
+class VerificationType {
+  final VerificationTypes verificationTypes;
   final String email;
-  MailVerificationScreen({required this.email});
+  VerificationType({required this.verificationTypes , required this.email});
+}
+
+
+class MailVerificationScreen extends StatefulWidget {
+  final VerificationType verificationType;
+  MailVerificationScreen({required this.verificationType});
   @override
   State<MailVerificationScreen> createState(){
     return _MailVerificationScreenState();
@@ -66,8 +80,13 @@ class _MailVerificationScreenState extends State<MailVerificationScreen> {
             );
           } else if(state.loading.status == ProcessingStatus.success){
             BottomSheetDialogStatus.dismiss(context);
+            await SecureStorage().writeBool(AppConstants.IS_LOGGED_IN, true);
             await Future.delayed(const Duration(milliseconds: 300));
-            context.pushNamed("ktpVerify");
+            if(widget.verificationType.verificationTypes == VerificationTypes.REGISTER){
+              context.pushNamed("ktpVerify");
+            } else {
+              context.goNamed("mainScreen");
+            }
           } else if(state.loading.status == ProcessingStatus.failure){
             BottomSheetDialogStatus.dismiss(context);
             BottomSheetDialogStatus.show(
@@ -117,7 +136,7 @@ class _MailVerificationScreenState extends State<MailVerificationScreen> {
                             CustomButton(
                                 isEnabled: enabledButton,
                                 onPressed: (){
-                                  context.read<MailBloc>().add(MailVerifyOtpEvent(email: widget.email, otp: _otpController.text));
+                                  context.read<MailBloc>().add(MailVerifyOtpEvent(email: widget.verificationType.email, otp: _otpController.text));
                                   //context.pushNamed("ktpVerify");
                                 },
                                 text : loc?.continueText ?? ""

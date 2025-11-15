@@ -4,10 +4,8 @@ import 'package:zign/core/base/state/processing_state.dart';
 class KycState extends LoadingState {
   @override
   final ProcessingState loading;
-  final ProcessingState? registerLoading;
   KycState({
     required this.loading,
-    this.registerLoading
   });
   KycState copyWith({
     ProcessingState? loading,
@@ -15,9 +13,8 @@ class KycState extends LoadingState {
   }){
     return KycState(
       loading : loading ?? this.loading,
-      registerLoading: registerLoading ?? this.registerLoading
     );
   }
   @override
-  List<Object?> get props => [ loading , registerLoading ];
+  List<Object?> get props => [ loading ];
 }

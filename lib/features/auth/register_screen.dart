@@ -12,6 +12,7 @@ import 'package:zign/core/base/state/processing_state.dart';
 import 'package:zign/features/auth/bloc/auth_bloc.dart';
 import 'package:zign/features/auth/bloc/auth_event.dart';
 import 'package:zign/features/auth/bloc/auth_state.dart';
+import 'package:zign/features/email/mail_verification_screen.dart';
 import 'package:zign/gen/assets.gen.dart';
 import 'package:zign/injection.dart';
 import 'package:zign/languages/app_localizations.dart';
@@ -140,7 +141,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
         create : (context) => getIt<AuthBloc>(),
         child : BlocListener<AuthBloc , AuthState>(
             listener : (context , state) async {
-              if(state.registerLoading?.status == ProcessingStatus.processing){
+              if(state.loading.status == ProcessingStatus.processing){
                 BottomSheetDialogStatus.show(
                   context,
                   icon: getAssets(Assets.icons.icHourglass).toSvgPicture(width : 120 , height : 120),
@@ -155,11 +156,14 @@ class _RegisterScreenState extends State<RegisterScreen> {
                     textAlign: TextAlign.center,
                   )
                 );
-              } else if(state.registerLoading?.status == ProcessingStatus.success){
+              } else if(state.loading.status == ProcessingStatus.success){
                 BottomSheetDialogStatus.dismiss(context);
                 await Future.delayed(const Duration(milliseconds: 300));
-                context.pushNamed("mailVerification" , extra: _mailController.text);
-              } else if(state.registerLoading?.status == ProcessingStatus.failure){
+                context.pushNamed("mailVerification" , extra: VerificationType(
+                  verificationTypes: VerificationTypes.REGISTER,
+                  email : _mailController.text
+                ));
+              } else if(state.loading.status == ProcessingStatus.failure){
                 BottomSheetDialogStatus.dismiss(context);
                 BottomSheetDialogStatus.show(
                     context,

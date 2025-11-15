@@ -126,6 +126,18 @@ class AppLocalizationsEn extends AppLocalizations {
   String get passMin1SpecialChar => 'Password must have at least 1 special character.';
 
   @override
+  String get loginLoadingTitle => 'Logging In…';
+
+  @override
+  String get loginLoadingDesc => 'Hang on a sec, we’re checking your account.';
+
+  @override
+  String get loginFailedTitle => 'Oops, Couldn\'t Log In';
+
+  @override
+  String get loginFailedDesc => 'Something didn’t go through. Let’s try again.';
+
+  @override
   String get registerLoadingTitle => 'Setting Up Your Account…';
 
   @override
@@ -166,6 +178,33 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get ktpTiedDesc => 'It looks like this KTP has been used before. If you think this is a mistake, contact us.';
+
+  @override
+  String get faceLoadingTitle => 'Checking Your Face…';
+
+  @override
+  String get faceLoadingDesc => 'Hang tight, this’ll be quick.';
+
+  @override
+  String get faceFailedTitle => 'Oops… Face Not Detected';
+
+  @override
+  String get faceFailedDesc => 'Try again and make sure your face is clearly visible.';
+
+  @override
+  String get faceSmile => 'Please smile';
+
+  @override
+  String get faceBlink => 'Please blink';
+
+  @override
+  String get faceLookLeft => 'Please look left';
+
+  @override
+  String get faceLookRight => 'Please look right';
+
+  @override
+  String get faceHoldStill => 'Please look straight and hold still';
 
   @override
   String get retry => 'Retry';

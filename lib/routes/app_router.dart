@@ -31,8 +31,8 @@ class AppRouter {
         name : 'mailVerification',
         path : '/mailVerification',
         builder : (context , state){
-          final email = state.extra as String;
-          return MailVerificationScreen(email: email,);
+          final verificationType = state.extra as VerificationType;
+          return MailVerificationScreen(verificationType: verificationType,);
         }
       ),
       GoRoute(
@@ -58,7 +58,13 @@ class AppRouter {
       GoRoute(
         name : 'mainScreen',
         path : '/mainScreen',
-        builder : (context , state) => MainScreen()
+        builder : (context , state) {
+          if(state.extra != null) {
+            return MainScreen(isKycCompleted: state.extra as bool,);
+          } else {
+            return MainScreen();
+          }
+        }
       )
     ],
   );

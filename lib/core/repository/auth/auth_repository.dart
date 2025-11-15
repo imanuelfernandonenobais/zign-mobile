@@ -13,6 +13,21 @@ class AuthRepository {
   AuthRepository(this.dio,
       this._apiHelper);
 
+  Future<BaseModel> login({
+    required String email,
+    required String password,
+  }) async {
+    final response = await _apiHelper.post<String>(
+      ApiEndpoint.getApiEndpoint(ApiEndpoints.login),
+      data : {
+        'email' : email,
+        'password' : password
+      },
+      fromJson: (json) => json as String
+    );
+    return response;
+  }
+
   Future<BaseModel> register({
     required String email,
     required String password,

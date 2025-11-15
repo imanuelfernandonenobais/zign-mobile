@@ -14,6 +14,7 @@ import 'package:zign/features/auth/bloc/auth_event.dart';
 import 'package:zign/features/auth/bloc/auth_state.dart';
 import 'package:zign/features/kyc/bloc/kyc_event.dart';
 import 'package:zign/features/kyc/bloc/kyc_state.dart';
+import 'package:path/path.dart' as p;
 
 @injectable
 class KycBloc extends BaseBloc<KycEvent , KycState> {
@@ -26,22 +27,59 @@ class KycBloc extends BaseBloc<KycEvent , KycState> {
   @override
   void bindEvent() {
     on<KycKtpVerifyEvent>(_onKycKtpVerifyEvent);
+    on<KycFaceVerifyEvent>(_onKycFaceVerifyEvent);
   }
   FutureOr<void> _onKycKtpVerifyEvent(KycKtpVerifyEvent event , Emitter<KycState> emit) async {
     emit(state.copyWith(
       loading: ProcessingState(status: ProcessingStatus.processing)
     ));
-    final formData = FormData.fromMap({
-      'card_identity': await MultipartFile.fromFile(
-        event.croppedKtpImage,
-        contentType: MediaType('image', 'jpeg'),
-      ),
-      'face_identity' : await MultipartFile.fromFile(
-        event.croppedFaceImage,
-        contentType: MediaType('image' , 'jpeg')
-      )
+    final cardFile = await MultipartFile.fromFile(
+      event.croppedKtpImage,
+      filename: p.basename(event.croppedKtpImage), // -> "card_identity"
+      contentType: MediaType('image', 'jpeg'),
+    );
+
+    final faceFile = await MultipartFile.fromFile(
+      event.croppedFaceImage,
+      filename: p.basename(event.croppedFaceImage), // -> "face_identity"
+      contentType: MediaType('image', 'jpeg'),
+    );
+    List<MultipartFile> fileList = [
+      cardFile,
+      faceFile,
+    ];
+    FormData formData = FormData.fromMap({
+      'files': fileList,
     });
     final response = await _repository.verifyKtp(
+      data : formData
+    );
+    if(response.success == true){
+      emit(state.copyWith(
+        loading: ProcessingState(status: ProcessingStatus.success)
+      ));
+    } else {
+      emit(state.copyWith(
+        loading: ProcessingState(status: ProcessingStatus.failure)
+      ));
+    }
+  }
+  FutureOr<void> _onKycFaceVerifyEvent(KycFaceVerifyEvent event , Emitter<KycState> emit) async {
+    emit(state.copyWith(
+      loading: ProcessingState(status: ProcessingStatus.processing)
+    ));
+    final faceFile = await MultipartFile.fromFile(
+      event.croppedFaceImage,
+      filename: p.basename(event.croppedFaceImage), // -> "face_identity"
+      contentType: MediaType('image', 'jpeg'),
+    );
+    List<MultipartFile> fileList = [
+      faceFile,
+    ];
+    FormData formData = FormData.fromMap({
+      'files': fileList,
+    });
+    final response = await _repository.verifyFace(
       data : formData
     );
     if(response.success == true){

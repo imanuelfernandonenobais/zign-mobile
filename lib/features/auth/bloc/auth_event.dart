@@ -2,7 +2,11 @@ import 'package:zign/core/base/base_event.dart';
 
 class AuthEvent extends BaseEvent {}
 
-class AuthLoginEvent extends AuthEvent {}
+class AuthLoginEvent extends AuthEvent {
+  final String email;
+  final String password;
+  AuthLoginEvent({required this.email , required this.password});
+}
 
 class AuthRegisterEvent extends AuthEvent {
   final String email;

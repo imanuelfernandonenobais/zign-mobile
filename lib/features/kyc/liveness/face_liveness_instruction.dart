@@ -57,7 +57,7 @@ class _FaceLivenessVerificationState extends State<FaceLivenessVerification> {
                     Expanded(
                         child : CustomButton(
                           onPressed: (){
-
+                            context.pushNamed("mainScreen");
                           },
                           text : loc?.ktpVerifySkip ?? "",
                           buttonType: CustomButtonType.Secondary,

@@ -2,11 +2,22 @@ import 'dart:io';
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:go_router/go_router.dart';
 import 'package:google_mlkit_face_detection/google_mlkit_face_detection.dart';
 import 'package:camera/camera.dart';
 import 'package:zign/common/base/custom_button.dart';
+import 'package:zign/common/utils/assets_id.dart';
+import 'package:zign/common/utils/font.dart';
+import 'package:zign/common/widgets/bottom_sheet_dialog_status.dart';
+import 'package:zign/core/base/state/processing_state.dart';
 import 'package:zign/core/constants/app_colors.dart';
 import 'package:zign/core/base/base_page.dart';
+import 'package:zign/features/kyc/bloc/kyc_bloc.dart';
+import 'package:zign/features/kyc/bloc/kyc_event.dart';
+import 'package:zign/features/kyc/bloc/kyc_state.dart';
+import 'package:zign/gen/assets.gen.dart';
+import 'package:zign/injection.dart';
 import 'package:zign/languages/app_localizations.dart';
 
 class FaceLivenessPage extends StatefulWidget {
@@ -195,7 +206,7 @@ class _FaceLivenessPageState extends State<FaceLivenessPage> {
     super.dispose();
   }
 
-  Widget _buildFaceLivenessArea(){
+  Widget _buildFaceLivenessArea(BuildContext context){
     if(resultImagePath != null){
       final loc = AppLocalizations.of(context);
 
@@ -239,6 +250,7 @@ class _FaceLivenessPageState extends State<FaceLivenessPage> {
                   Expanded(
                       child : CustomButton(
                           onPressed: (){
+                            context.read<KycBloc>().add(KycFaceVerifyEvent(croppedFaceImage: resultImagePath ?? ""));
                           },
                           text : loc?.submitText ?? ""
                       )
@@ -269,7 +281,7 @@ class _FaceLivenessPageState extends State<FaceLivenessPage> {
             child: Column(
               children: [
                 Text(
-                  'Please ${getActionDescription(challengeActions[currentActionIndex])}',
+                  getActionDescription(challengeActions[currentActionIndex]),
                   style: const TextStyle(
                       color: Colors.white, fontSize: 18),
                   textAlign: TextAlign.center,
@@ -317,28 +329,83 @@ class _FaceLivenessPageState extends State<FaceLivenessPage> {
 
   @override
   Widget build(BuildContext context) {
-    return BasePage(
-      hideAppBar: false,
-      safeTop: true,
-      safeBottom: true,
-      title: 'Verify your identity',
-      child : _buildFaceLivenessArea()
+    final loc = AppLocalizations.of(context);
+    return BlocProvider(
+      create : (context) => getIt<KycBloc>(),
+      child : BlocListener<KycBloc , KycState>(
+        listener : (context , state) async {
+          if(state.loading.status == ProcessingStatus.processing){
+            BottomSheetDialogStatus.show(
+              context,
+              icon: getAssets(Assets.icons.icHourglass).toSvgPicture(width : 120 , height : 120),
+              titleText: Text(
+                loc?.faceLoadingTitle ?? "",
+                style : AppFont.getFont(scale: AppFontTypeScale.titleLarge),
+                textAlign: TextAlign.center,
+              ),
+              subtitleText: Text(
+                loc?.faceLoadingDesc ?? "",
+                style : AppFont.getFont(scale: AppFontTypeScale.bodyDefault),
+                textAlign: TextAlign.center,
+              ),
+            );
+          } else if(state.loading.status == ProcessingStatus.success){
+            BottomSheetDialogStatus.dismiss(context);
+            await Future.delayed(const Duration(milliseconds: 300));
+            context.goNamed("mainScreen" , extra : true);
+          } else if(state.loading.status == ProcessingStatus.failure){
+            BottomSheetDialogStatus.dismiss(context);
+            BottomSheetDialogStatus.show(
+              context,
+              icon : getAssets(Assets.icons.icFailed).toSvgPicture(width : 120 , height : 120),
+              titleText: Text(
+                loc?.faceFailedTitle ?? "",
+                style : AppFont.getFont(scale: AppFontTypeScale.titleLarge),
+                textAlign: TextAlign.center,
+              ),
+              subtitleText: Text(
+                loc?.faceFailedDesc ?? "",
+                style : AppFont.getFont(scale: AppFontTypeScale.bodyDefault),
+                textAlign: TextAlign.center,
+              ),
+              primaryButton: CustomButton(
+                onPressed: (){
+                  Navigator.pop(context);
+                },
+                text : loc?.retry ?? ""
+              )
+            );
+          }
+        },
+        child : BlocBuilder<KycBloc , KycState>(
+          builder : (context , state){
+            return BasePage(
+                hideAppBar: false,
+                safeTop: true,
+                safeBottom: true,
+                title: 'Verify your identity',
+                child : _buildFaceLivenessArea(context)
+            );
+          }
+        )
+      )
     );
   }
 
   // Get the description of the current challenge action
   String getActionDescription(String action) {
+    final loc = AppLocalizations.of(context);
     switch (action) {
       case 'smile':
-        return 'smile';
+        return loc?.faceSmile ?? "";
       case 'blink':
-        return 'blink';
+        return loc?.faceBlink ?? "";
       case 'lookRight':
-        return 'look right';
+        return loc?.faceLookRight ?? "";
       case 'lookLeft':
-        return 'look left';
+        return loc?.faceLookLeft ?? "";
       case 'neutral position':
-        return 'look straight and hold still';
+        return loc?.faceHoldStill ?? "";
       default:
         return '';
     }

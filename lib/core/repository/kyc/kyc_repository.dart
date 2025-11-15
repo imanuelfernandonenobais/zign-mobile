@@ -23,4 +23,14 @@ class KycRepository {
     );
     return response;
   }
+  Future<BaseModel<String>> verifyFace({
+    required dynamic data
+  }) async {
+    final response = await _apiHelper.post<String>(
+      ApiEndpoint.getApiEndpoint(ApiEndpoints.verificationFace),
+      data : data,
+      fromJson: (json) => json as String
+    );
+    return response;
+  }
 }

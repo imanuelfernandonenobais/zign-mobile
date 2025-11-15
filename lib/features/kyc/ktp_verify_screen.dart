@@ -305,11 +305,6 @@ class _KtpVerifyScanState extends State<KtpVerifyScreen> with WidgetsBindingObse
       final imageScale = imageWidth / scaledPreviewWidth;
 
       final Directory tempDir = await getTemporaryDirectory();
-      final int timestamp = DateTime.now().millisecondsSinceEpoch;
-
-      // =======================================================================
-      // CROP 1: KTP PENUH (Logika Asli Anda)
-      // =======================================================================
 
       // Posisi frame KTP di layar
       final frameXOnScreen = (screenWidth - AppConstants.ktpFrameWidth) / 2.0;
@@ -335,12 +330,8 @@ class _KtpVerifyScanState extends State<KtpVerifyScreen> with WidgetsBindingObse
       );
 
       // Simpan gambar KTP
-      final String croppedKtpFilePath = '${tempDir.path}/cropped_ktp_$timestamp.jpg';
+      final String croppedKtpFilePath = '${tempDir.path}/card_identity.jpg';
       await File(croppedKtpFilePath).writeAsBytes(img.encodeJpg(croppedKtpImage));
-
-      // =======================================================================
-      // CROP 2: FACE (Logika Baru)
-      // =======================================================================
 
       const double dashedBoxWidth = 80.0;
       const double dashedBoxHeight = 104.0;
@@ -374,7 +365,7 @@ class _KtpVerifyScanState extends State<KtpVerifyScreen> with WidgetsBindingObse
       );
 
       // Simpan gambar tanda tangan
-      final String croppedFaceImage = '${tempDir.path}/cropped_signature_$timestamp.jpg';
+      final String croppedFaceImage = '${tempDir.path}/face_identity.jpg';
       await File(croppedFaceImage).writeAsBytes(img.encodeJpg(croppedSignatureImage));
 
       // =======================================================================

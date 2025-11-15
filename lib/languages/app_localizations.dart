@@ -329,6 +329,30 @@ abstract class AppLocalizations {
   /// **'Password must have at least 1 special character.'**
   String get passMin1SpecialChar;
 
+  /// No description provided for @loginLoadingTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Logging In…'**
+  String get loginLoadingTitle;
+
+  /// No description provided for @loginLoadingDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Hang on a sec, we’re checking your account.'**
+  String get loginLoadingDesc;
+
+  /// No description provided for @loginFailedTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Oops, Couldn\'t Log In'**
+  String get loginFailedTitle;
+
+  /// No description provided for @loginFailedDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Something didn’t go through. Let’s try again.'**
+  String get loginFailedDesc;
+
   /// No description provided for @registerLoadingTitle.
   ///
   /// In en, this message translates to:
@@ -412,6 +436,60 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'It looks like this KTP has been used before. If you think this is a mistake, contact us.'**
   String get ktpTiedDesc;
+
+  /// No description provided for @faceLoadingTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Checking Your Face…'**
+  String get faceLoadingTitle;
+
+  /// No description provided for @faceLoadingDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Hang tight, this’ll be quick.'**
+  String get faceLoadingDesc;
+
+  /// No description provided for @faceFailedTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Oops… Face Not Detected'**
+  String get faceFailedTitle;
+
+  /// No description provided for @faceFailedDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Try again and make sure your face is clearly visible.'**
+  String get faceFailedDesc;
+
+  /// No description provided for @faceSmile.
+  ///
+  /// In en, this message translates to:
+  /// **'Please smile'**
+  String get faceSmile;
+
+  /// No description provided for @faceBlink.
+  ///
+  /// In en, this message translates to:
+  /// **'Please blink'**
+  String get faceBlink;
+
+  /// No description provided for @faceLookLeft.
+  ///
+  /// In en, this message translates to:
+  /// **'Please look left'**
+  String get faceLookLeft;
+
+  /// No description provided for @faceLookRight.
+  ///
+  /// In en, this message translates to:
+  /// **'Please look right'**
+  String get faceLookRight;
+
+  /// No description provided for @faceHoldStill.
+  ///
+  /// In en, this message translates to:
+  /// **'Please look straight and hold still'**
+  String get faceHoldStill;
 
   /// No description provided for @retry.
   ///
