@@ -1,7 +1,7 @@
 import 'dart:math';
 import 'dart:ui';
 import 'package:flutter/material.dart';
-import 'package:zign/common/core/constants/app_colors.dart';
+import 'package:zign/core/constants/app_colors.dart';
 
 class KtpFramePainter extends CustomPainter {
   @override

@@ -4,10 +4,10 @@ import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:injectable/injectable.dart';
-import 'package:zign/common/core/constants/app_colors.dart';
-import 'package:zign/common/core/utils/assets_id.dart';
-import 'package:zign/common/core/utils/font.dart';
-import 'package:zign/common/core/utils/utils.dart';
+import 'package:zign/common/utils/assets_id.dart';
+import 'package:zign/common/utils/font.dart';
+import 'package:zign/common/utils/utils.dart';
+import 'package:zign/core/constants/app_colors.dart';
 import 'package:zign/gen/assets.gen.dart';
 import 'package:zign/languages/app_localizations.dart';
 

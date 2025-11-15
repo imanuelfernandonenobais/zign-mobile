@@ -3,12 +3,14 @@ import 'dart:convert';
 
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:injectable/injectable.dart';
+import 'package:zign/core/constants/app_constants.dart';
 import 'package:zign/core/base/base_bloc.dart';
 import 'package:zign/core/base/state/processing_state.dart';
 import 'package:zign/core/model/mail/mail_response_otp.dart';
 import 'package:zign/core/network/api_service.dart';
 import 'package:zign/core/repository/auth/auth_repository.dart';
 import 'package:zign/core/repository/mail/mail_repository.dart';
+import 'package:zign/core/utils/secure_storage.dart';
 import 'package:zign/features/auth/bloc/auth_event.dart';
 import 'package:zign/features/auth/bloc/auth_state.dart';
 import 'package:zign/features/email/bloc/mail_event.dart';
@@ -35,6 +37,7 @@ class MailBloc extends BaseBloc<MailEvent , MailState> {
       otp : event.otp
     );
     if(response.success == true){
+      await SecureStorage().write(AppConstants.AUTH_TOKEN, response.data?.token ?? "");
       emit(state.copyWith(
         loading: ProcessingState(status: ProcessingStatus.success)
       ));

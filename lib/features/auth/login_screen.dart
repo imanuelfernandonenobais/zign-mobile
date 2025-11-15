@@ -4,8 +4,8 @@ import 'package:go_router/go_router.dart';
 import 'package:zign/common/base/custom_button.dart';
 import 'package:zign/common/base/custom_textfield.dart';
 import 'package:zign/common/base/linkable_text.dart';
-import 'package:zign/common/core/utils/font.dart';
-import 'package:zign/common/core/utils/validator.dart';
+import 'package:zign/common/utils/font.dart';
+import 'package:zign/common/utils/validator.dart';
 import 'package:zign/languages/app_localizations.dart';
 
 class LoginScreen extends StatefulWidget {

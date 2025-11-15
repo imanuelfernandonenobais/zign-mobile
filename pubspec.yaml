@@ -55,6 +55,7 @@ dependencies:
   cupertino_icons: ^1.0.8
   chucker_flutter:
     path: package/chucker_flutter
+  http_parser: ^4.1.2
 
 dev_dependencies:
   flutter_test:

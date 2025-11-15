@@ -21,6 +21,9 @@ class $AssetsIconsGen {
   /// File path: assets/icons/ic_hourglass.svg
   String get icHourglass => 'assets/icons/ic_hourglass.svg';
 
+  /// File path: assets/icons/ic_ktp_find.svg
+  String get icKtpFind => 'assets/icons/ic_ktp_find.svg';
+
   /// File path: assets/icons/ic_mail_taken.svg
   String get icMailTaken => 'assets/icons/ic_mail_taken.svg';
 
@@ -35,6 +38,7 @@ class $AssetsIconsGen {
         arrowBackIconBlack,
         icFailed,
         icHourglass,
+        icKtpFind,
         icMailTaken,
         identityCard,
         userVerification

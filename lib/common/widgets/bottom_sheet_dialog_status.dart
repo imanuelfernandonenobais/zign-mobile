@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:zign/common/base/custom_button.dart';
-import 'package:zign/common/core/constants/app_colors.dart';
-import 'package:zign/common/core/utils/font.dart';
+import 'package:zign/common/utils/font.dart';
 import 'package:zign/common/widgets/bottom_sheet_manager.dart';
+import 'package:zign/core/constants/app_colors.dart';
 
 class BottomSheetDialogStatus extends StatelessWidget {
   final Widget? icon;

@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:zign/common/core/constants/app_colors.dart';
+import 'package:zign/core/constants/app_colors.dart';
 
 enum AppFontSize {
   xxs,

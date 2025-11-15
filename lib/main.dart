@@ -3,13 +3,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:intl/intl.dart';
-import 'package:permission_handler/permission_handler.dart';
-import 'package:zign/common/base/custom_button.dart';
 import 'package:zign/routes/app_router.dart';
-import 'common/base/custom_textfield.dart';
-import 'common/core/constants/app_colors.dart';
-import 'features/kyc/liveness/face_liveness_page.dart';
-import 'package:camera/camera.dart';
 
 import 'injection.dart';
 import 'languages/app_localizations.dart';

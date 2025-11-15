@@ -1,9 +1,6 @@
 import 'dart:convert';
 import 'dart:io';
-import 'dart:math';
 import 'dart:ui';
-import 'dart:ui' as img;
-
 import 'package:camera/camera.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -13,13 +10,20 @@ import 'package:image/image.dart' as img;
 import 'package:path_provider/path_provider.dart';
 import 'package:permission_handler/permission_handler.dart';
 import 'package:zign/common/base/custom_button.dart';
-import 'package:zign/common/core/constants/app_colors.dart';
-import 'package:zign/common/core/constants/app_constants.dart';
-import 'package:zign/common/core/utils/assets_id.dart';
-import 'package:zign/common/core/utils/font.dart';
+import 'package:zign/common/utils/assets_id.dart';
+import 'package:zign/common/utils/font.dart';
+import 'package:zign/common/widgets/bottom_sheet_dialog_status.dart';
 import 'package:zign/core/base/base_page.dart';
+import 'package:zign/core/base/state/processing_state.dart';
+import 'package:zign/core/constants/app_colors.dart';
+import 'package:zign/core/constants/app_constants.dart';
+import 'package:zign/core/constants/error_constants.dart';
+import 'package:zign/features/kyc/bloc/kyc_bloc.dart';
+import 'package:zign/features/kyc/bloc/kyc_event.dart';
+import 'package:zign/features/kyc/bloc/kyc_state.dart';
 import 'package:zign/features/kyc/components/ktp_frame_painter.dart';
 import 'package:zign/gen/assets.gen.dart';
+import 'package:zign/injection.dart';
 import 'package:zign/languages/app_localizations.dart';
 
 import '../../common/dashed_painter.dart';
@@ -43,20 +47,15 @@ class _KtpVerifyScanState extends State<KtpVerifyScreen> with WidgetsBindingObse
   late AnimationController _focusAnimationController;
   late Animation<double> _focusAnimation;
 
-  String croppedKtpImagePath = ""; // Untuk crop KTP penuh
-  String croppedSignatureImagePath = ""; // Untuk crop tanda tangan
+  String croppedKtpImagePath = "";
+  String croppedFaceImagePath = "";
   String fullImagePath = "";
-  //late final KycBloc _kycBloc;
 
   @override
   void initState() {
     super.initState();
-    //_kycBloc = getIt<KycBloc>();
     _initializeTouchToFocusVariables();
     WidgetsBinding.instance.addObserver(this);
-    // WidgetsBinding.instance.addPostFrameCallback((_) {
-    //   _checkAndRequestCameraPermission();
-    // });
   }
   @override
   void dispose() {
@@ -176,25 +175,6 @@ class _KtpVerifyScanState extends State<KtpVerifyScreen> with WidgetsBindingObse
             style: AppFont.getFont(scale: AppFontTypeScale.bodySmall),
           ),
           const SizedBox(height : 16),
-          // ElevatedButton(
-          //   onPressed: () async {
-          //     Navigator.of(context).pop();
-          //     _handlePermissionRequest();
-          //   },
-          //   style: ElevatedButton.styleFrom(
-          //     backgroundColor: AppColors.gray5.withValues(alpha : 0.16),
-          //     foregroundColor: Colors.white,
-          //     disabledBackgroundColor: AppColors.gray2,
-          //     disabledForegroundColor: AppColors.gray3,
-          //     padding: const EdgeInsets.symmetric(vertical: 13),
-          //     minimumSize: Size(double.infinity , 0),
-          //     shape: RoundedRectangleBorder(
-          //       borderRadius: BorderRadius.circular(100),
-          //     ),
-          //     splashFactory: InkRipple.splashFactory,
-          //   ),
-          //   child: Text(loc?.cameraPermissionEnable ?? "" , style : AppFont.getFont(scale: AppFontTypeScale.buttonDefault , color : Colors.black)),
-          // ),
           CustomButton(
             onPressed: (){
               Navigator.of(context).pop();
@@ -213,25 +193,6 @@ class _KtpVerifyScanState extends State<KtpVerifyScreen> with WidgetsBindingObse
             textColor: AppColors.primaryColor,
             buttonType: CustomButtonType.Secondary,
           )
-          // ElevatedButton(
-          //   onPressed: (){
-          //     Navigator.of(context).pop();
-          //     _showPermissionRejectedSheet();
-          //   },
-          //   style: ElevatedButton.styleFrom(
-          //     backgroundColor: AppColors.gray5.withValues(alpha : 0.16),
-          //     foregroundColor: Colors.white,
-          //     disabledBackgroundColor: AppColors.gray2,
-          //     disabledForegroundColor: AppColors.gray3,
-          //     padding: const EdgeInsets.symmetric(vertical: 13),
-          //     minimumSize: Size(double.infinity , 0),
-          //     shape: RoundedRectangleBorder(
-          //       borderRadius: BorderRadius.circular(100),
-          //     ),
-          //     splashFactory: InkRipple.splashFactory,
-          //   ),
-          //   child: Text(loc?.cancelText ?? "" , style : AppFont.getFont(scale: AppFontTypeScale.buttonDefault , color : Colors.black)),
-          // )
         ],
       ),
     );
@@ -378,7 +339,7 @@ class _KtpVerifyScanState extends State<KtpVerifyScreen> with WidgetsBindingObse
       await File(croppedKtpFilePath).writeAsBytes(img.encodeJpg(croppedKtpImage));
 
       // =======================================================================
-      // CROP 2: TANDA TANGAN (Logika Baru)
+      // CROP 2: FACE (Logika Baru)
       // =======================================================================
 
       const double dashedBoxWidth = 80.0;
@@ -413,8 +374,8 @@ class _KtpVerifyScanState extends State<KtpVerifyScreen> with WidgetsBindingObse
       );
 
       // Simpan gambar tanda tangan
-      final String croppedSignatureFilePath = '${tempDir.path}/cropped_signature_$timestamp.jpg';
-      await File(croppedSignatureFilePath).writeAsBytes(img.encodeJpg(croppedSignatureImage));
+      final String croppedFaceImage = '${tempDir.path}/cropped_signature_$timestamp.jpg';
+      await File(croppedFaceImage).writeAsBytes(img.encodeJpg(croppedSignatureImage));
 
       // =======================================================================
       // UPDATE STATE dengan DUA path
@@ -423,10 +384,9 @@ class _KtpVerifyScanState extends State<KtpVerifyScreen> with WidgetsBindingObse
         setState(() {
           fullImagePath = originalPath;
           croppedKtpImagePath = croppedKtpFilePath;
-          croppedSignatureImagePath = croppedSignatureFilePath;
+          croppedFaceImagePath = croppedFaceImage;
         });
       }
-
     } catch (e) {
       print("Error taking or cropping picture: $e");
     } finally {
@@ -586,12 +546,7 @@ class _KtpVerifyScanState extends State<KtpVerifyScreen> with WidgetsBindingObse
                         _initializeCamera();
                       },
                       submit : () async {
-                        //TODO Move to the new screen
-                        String base64Image = await imageFileToBase64(croppedKtpImagePath);
-                        String base64WithPrefix = 'data:image/jpeg;base64,$base64Image';
-                        //TODO Submit KTP as base64
-                        //context.read<KycBloc>().add(KycKtpSubmitImageEvent(base64Image: base64WithPrefix));
-                        context.pushNamed("faceLiveness");
+                        context.read<KycBloc>().add(KycKtpVerifyEvent(croppedKtpImage: croppedKtpImagePath, croppedFaceImage: croppedFaceImagePath));
                       }
                   )
               ),
@@ -741,7 +696,7 @@ class _KtpVerifyScanState extends State<KtpVerifyScreen> with WidgetsBindingObse
                 Expanded(
                   child : CustomButton(
                     onPressed: (){
-                      context.pushNamed("faceLiveness");
+                      context.pushNamed("mainScreen");
                     },
                     text : loc?.ktpVerifySkip ?? "",
                     buttonType: CustomButtonType.Secondary,
@@ -766,19 +721,34 @@ class _KtpVerifyScanState extends State<KtpVerifyScreen> with WidgetsBindingObse
     );
   }
 
-  Widget _buildVerifyIdentity(){
-    final loc = AppLocalizations.of(context);
+  void _backLogic(){
+    if(croppedKtpImagePath.isNotEmpty && fullImagePath.isNotEmpty &&
+        croppedFaceImagePath.isNotEmpty){
+      setState(() {
+        croppedKtpImagePath = "";
+        fullImagePath = "";
+        croppedFaceImagePath = "";
+      });
+      _initializeCamera();
+    } else {
+      setState(() {
+        _changeToCamera = false;
+      });
+    }
+  }
+
+  Widget _buildVerifyIdentity(BuildContext context){
     return BasePage(
       extendBodyBehindAppBar: true,
       safeTop: false,
       systemUiOverlayStyle: SystemUiOverlayStyle.dark,
       backButtonColor: Colors.white,
       onLeftClick: (){
-        //TODO
+        _backLogic();
       },
       onBackPressed: () async {
-        //TODO
-        return true;
+        _backLogic();
+        return false;
       },
       child: Stack(
         children: [
@@ -795,217 +765,91 @@ class _KtpVerifyScanState extends State<KtpVerifyScreen> with WidgetsBindingObse
         ],
       ),
     );
-    // return BlocProvider.value(
-    //     value : _kycBloc,
-    //     child : BlocListener<KycBloc , KycState>(
-    //         listener : (context , state) async {
-    //           if(state.ktpProcessing?.status == ProcessingStatus.processing){
-    //             BottomSheetDialogStatus.show(
-    //               context,
-    //               icon : getAssets(Assets.icons.icHourglass).toSvgPicture(width : 120 , height : 120),
-    //               titleText: Text(
-    //                   loc?.ktpVerifyScanLoadingTitle ?? "",
-    //                   textAlign: TextAlign.center,
-    //                   style : AppFont.getFont(scale: AppFontTypeScale.titleLarge)
-    //               ),
-    //               subtitleText: Text(
-    //                   loc?.ktpVerifyScanLoadingDesc ?? "",
-    //                   textAlign: TextAlign.center,
-    //                   style : AppFont.getFont(scale: AppFontTypeScale.bodyDefault)
-    //               ),
-    //             );
-    //           } else if(state.ktpProcessing?.status == ProcessingStatus.success){
-    //             if(state.ktpDataProcessing?.status == ProcessingStatus.success){
-    //               if(state.kycWorkflowStatus == KycWorkflowStatus.ktpSubmitted){
-    //                 BottomSheetDialogStatus.dismiss(context);
-    //                 await _disposeCamera();
-    //                 var ktpData = state.ktpData;
-    //                 ktpData?.croppedImagePath = croppedImagePath;
-    //                 await SharedPreferences.getInstance().then((prefs){
-    //                   prefs.setString(AppConstants.SUBMITTED_KTP_IMAGE , croppedImagePath);
-    //                 });
-    //                 context.pushNamed('ktpReview' , extra : ktpData);
-    //               }
-    //             } else if(state.ktpDataProcessing?.status == ProcessingStatus.failure){
-    //               if(state.error_code == 2305){
-    //                 BottomSheetDialogStatus.dismiss(context);
-    //                 _showVerificationCouldNotContinue(loc);
-    //               } else if(state.error_code == 2301 || state.error_code == 2302 || state.error_code == 2303 || state.error_code == 2316){
-    //                 BottomSheetDialogStatus.dismiss(context);
-    //                 BottomSheetDialogStatus.show(
-    //                     context,
-    //                     icon : getAssets(Assets.icons.icKtpFind).toSvgPicture(width: 120 , height: 120),
-    //                     titleText : Text(
-    //                       loc?.ktpVerifyFailedTitle ?? "",
-    //                       style : AppFont.getFont(scale: AppFontTypeScale.titleLarge),
-    //                       textAlign: TextAlign.center,
-    //                     ),
-    //                     subtitleText: Text(
-    //                       loc?.ktpVerifyFailedDesc ?? "",
-    //                       style : AppFont.getFont(scale: AppFontTypeScale.bodyDefault),
-    //                       textAlign: TextAlign.center,
-    //                     ),
-    //                     primaryButton: CustomButton(
-    //                         onPressed: (){
-    //                           Navigator.pop(context);
-    //                           setState(() {
-    //                             croppedImagePath = "";
-    //                           });
-    //                           _initializeCamera();
-    //                         },
-    //                         text : loc?.retakeKtp ?? ""
-    //                     )
-    //                 );
-    //               } else if(state.error_code == 2304){
-    //                 BottomSheetDialogStatus.dismiss(context);
-    //                 BottomSheetDialogStatus.show(
-    //                     context,
-    //                     icon : getAssets(Assets.icons.icKtpFind).toSvgPicture(width: 120 , height: 120),
-    //                     titleText : Text(
-    //                       loc?.ktpVerifyFailedUsedTitle ?? "",
-    //                       style : AppFont.getFont(scale: AppFontTypeScale.titleLarge),
-    //                       textAlign: TextAlign.center,
-    //                     ),
-    //                     subtitleText: Text(
-    //                       loc?.ktpVerifyFailedUsedDesc ?? "",
-    //                       style : AppFont.getFont(scale: AppFontTypeScale.bodyDefault),
-    //                       textAlign: TextAlign.center,
-    //                     ),
-    //                     primaryButton: CustomButton(
-    //                         onPressed: (){
-    //                           Navigator.pop(context);
-    //                           setState(() {
-    //                             croppedImagePath = "";
-    //                           });
-    //                           _initializeCamera();
-    //                         },
-    //                         text : loc?.retakeKtp ?? ""
-    //                     ),
-    //                     secondaryButton: CustomButton(
-    //                         onPressed: (){
-    //                           //TODO Open customer service
-    //                           Navigator.pop(context);
-    //                         },
-    //                         buttonType: CustomButtonType.Secondary,
-    //                         borderColor: AppColors.black1,
-    //                         textColor: AppColors.black1,
-    //                         text : loc?.contactCustomerService ?? ""
-    //                     )
-    //                 );
-    //               } else if(state.error_code == 2313){
-    //                 BottomSheetDialogStatus.dismiss(context);
-    //                 BottomSheetDialogStatus.show(
-    //                     context,
-    //                     icon : getAssets(Assets.icons.icKtpFind).toSvgPicture(width : 120 , height : 120),
-    //                     titleText : Text(
-    //                       loc?.ktpVerifySubmittedTitle ?? "",
-    //                       style : AppFont.getFont(scale: AppFontTypeScale.titleLarge),
-    //                       textAlign: TextAlign.center,
-    //                     ),
-    //                     subtitleText: Text(
-    //                       loc?.ktpVerifySubmittedDesc ?? "",
-    //                       style : AppFont.getFont(scale: AppFontTypeScale.bodyDefault),
-    //                       textAlign: TextAlign.center,
-    //                     ),
-    //                     primaryButton: CustomButton(
-    //                       onPressed: (){
-    //                         Navigator.pop(context);
-    //                       },
-    //                       text : loc?.contactCustomerService ?? "",
-    //                     )
-    //                 );
-    //               } else {
-    //                 BottomSheetDialogStatus.dismiss(context);
-    //                 BottomSheetDialogStatus.show(
-    //                     context,
-    //                     icon : getAssets(Assets.icons.icFailed).toSvgPicture(width : 120 , height : 120),
-    //                     titleText : Text(
-    //                       loc?.ktpVerifyCrashTitle ?? "",
-    //                       style : AppFont.getFont(scale: AppFontTypeScale.titleLarge),
-    //                       textAlign: TextAlign.center,
-    //                     ),
-    //                     subtitleText: Text(
-    //                       loc?.ktpVerifyCrashDesc ?? "",
-    //                       style : AppFont.getFont(scale: AppFontTypeScale.bodyDefault),
-    //                       textAlign: TextAlign.center,
-    //                     ),
-    //                     primaryButton: CustomButton(
-    //                       onPressed: () async {
-    //                         Navigator.pop(context);
-    //                         String base64Image = await imageFileToBase64(croppedImagePath);
-    //                         String base64WithPrefix = 'data:image/jpeg;base64,$base64Image';
-    //                         context.read<KycBloc>().add(KycKtpSubmitImageEvent(base64Image: base64WithPrefix));
-    //                       },
-    //                       text: loc?.tryAgain ?? "",
-    //                     )
-    //                 );
-    //               }
-    //             }
-    //           } else if(state.ktpProcessing?.status == ProcessingStatus.failure){
-    //             BottomSheetDialogStatus.dismiss(context);
-    //             _showVerificationCouldNotContinue(loc);
-    //           }
-    //         },
-    //         child : BlocBuilder<KycBloc , KycState>(
-    //             builder : (context , state){
-    //               return BasePage(
-    //                 extendBodyBehindAppBar: true,
-    //                 safeTop: false,
-    //                 systemUiOverlayStyle: SystemUiOverlayStyle.dark,
-    //                 backButtonColor: Colors.white,
-    //                 onLeftClick: (){
-    //                   //TODO
-    //                 },
-    //                 onBackPressed: () async {
-    //                   //TODO
-    //                   return true;
-    //                 },
-    //                 child: Stack(
-    //                   children: [
-    //                     _buildCameraPreview(),
-    //                     _buildTheHoleOfCameraPreview(),
-    //                     if(croppedImagePath.isEmpty)
-    //                       _buildHandleTapToFocusAndKtpFrame(),
-    //                     _buildCameraUtilities(context),
-    //                     if (_isProcessing)
-    //                       Container(
-    //                         color: Colors.black.withOpacity(0.5),
-    //                         child: const Center(child: CircularProgressIndicator(color: Colors.white)),
-    //                       ),
-    //                   ],
-    //                 ),
-    //               );
-    //             }
-    //         )
-    //     )
-    // );
   }
 
   @override
   Widget build(BuildContext context) {
-    return _changeToCamera ? _buildVerifyIdentity() : _buildIntroductionVerify();
+    return BlocProvider(
+      create : (context) => getIt<KycBloc>(),
+      child : BlocListener<KycBloc , KycState>(
+        listener : (context , state) async {
+          final loc = AppLocalizations.of(context);
+          if(state.loading.status == ProcessingStatus.processing){
+            BottomSheetDialogStatus.show(
+              context,
+              icon: getAssets(Assets.icons.icHourglass).toSvgPicture(width : 120 , height : 120),
+              titleText: Text(
+                loc?.ktpLoadingTitle ?? "",
+                style : AppFont.getFont(scale: AppFontTypeScale.titleLarge),
+                textAlign: TextAlign.center,
+              ),
+              subtitleText: Text(
+                loc?.ktpLoadingDesc ?? "",
+                style : AppFont.getFont(scale: AppFontTypeScale.bodyDefault),
+                textAlign: TextAlign.center,
+              )
+            );
+          } else if(state.loading.status == ProcessingStatus.success){
+            BottomSheetDialogStatus.dismiss(context);
+            await Future.delayed(const Duration(milliseconds: 300));
+            context.pushNamed("faceLiveness");
+          } else if(state.loading.status == ProcessingStatus.failure){
+            BottomSheetDialogStatus.dismiss(context);
+            if(state.loading.error?.code == ErrorConstants.USER_ALREADY_VERIFIED){
+              BottomSheetDialogStatus.show(
+                context,
+                icon : getAssets(Assets.icons.icKtpFind).toSvgPicture(width : 120 , height : 120),
+                titleText: Text(
+                  loc?.ktpTiedTitle ?? "",
+                  style : AppFont.getFont(scale: AppFontTypeScale.titleLarge),
+                  textAlign: TextAlign.center,
+                ),
+                subtitleText: Text(
+                  loc?.ktpTiedDesc ?? "",
+                  style : AppFont.getFont(scale: AppFontTypeScale.bodyDefault),
+                  textAlign: TextAlign.center,
+                ),
+                primaryButton: CustomButton(
+                  onPressed: (){
+                    Navigator.pop(context);
+                  },
+                  text : loc?.retry ?? ""
+                )
+              );
+            } else {
+              _showVerifyKtpFailed();
+            }
+          }
+        },
+        child : BlocBuilder<KycBloc , KycState>(
+          builder : (context , state){
+            return _changeToCamera ? _buildVerifyIdentity(context) : _buildIntroductionVerify();
+          }
+        )
+      )
+    );
   }
-  void _showVerificationCouldNotContinue(AppLocalizations? loc){
-    // BottomSheetDialogStatus.show(
-    //     context,
-    //     icon : getAssets(Assets.icons.icFailed).toSvgPicture(width : 120 , height : 120),
-    //     titleText : Text(
-    //       loc?.ktpVerifyRejectedTitle ?? "",
-    //       style : AppFont.getFont(scale: AppFontTypeScale.titleLarge),
-    //       textAlign: TextAlign.center,
-    //     ),
-    //     subtitleText: Text(
-    //       loc?.ktpVerifyRejectedDesc ?? "",
-    //       style : AppFont.getFont(scale: AppFontTypeScale.bodyDefault),
-    //       textAlign: TextAlign.center,
-    //     ),
-    //     primaryButton: CustomButton(
-    //       onPressed: (){
-    //         Navigator.pop(context);
-    //       },
-    //       text: loc?.contactCustomerService ?? "",
-    //     )
-    // );
-    //TODO Uncomment
+  void _showVerifyKtpFailed(){
+    final loc = AppLocalizations.of(context);
+    BottomSheetDialogStatus.show(
+      context,
+      icon : getAssets(Assets.icons.icKtpFind).toSvgPicture(width : 120 , height : 120),
+      titleText : Text(
+        loc?.ktpScanFailedTitle ?? "",
+        style : AppFont.getFont(scale: AppFontTypeScale.titleLarge),
+        textAlign: TextAlign.center,
+      ),
+      subtitleText: Text(
+        loc?.ktpScanFailedDesc ?? "",
+        style : AppFont.getFont(scale: AppFontTypeScale.bodyDefault),
+        textAlign: TextAlign.center,
+      ),
+      primaryButton: CustomButton(
+        onPressed: (){
+          Navigator.pop(context);
+        },
+        text : loc?.retry ?? ""
+      )
+    );
   }
 }

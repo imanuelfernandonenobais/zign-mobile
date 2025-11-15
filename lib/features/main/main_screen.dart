@@ -1,6 +1,6 @@
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
-import 'package:zign/common/core/utils/font.dart';
+import 'package:zign/common/utils/font.dart';
 
 class MainScreen extends StatefulWidget {
   @override

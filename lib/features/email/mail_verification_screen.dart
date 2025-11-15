@@ -4,8 +4,8 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:zign/common/base/custom_button.dart';
 import 'package:zign/common/base/custom_textfield.dart';
-import 'package:zign/common/core/utils/assets_id.dart';
-import 'package:zign/common/core/utils/font.dart';
+import 'package:zign/common/utils/assets_id.dart';
+import 'package:zign/common/utils/font.dart';
 import 'package:zign/common/widgets/bottom_sheet_dialog_status.dart';
 import 'package:zign/core/base/state/processing_state.dart';
 import 'package:zign/features/email/bloc/mail_bloc.dart';
@@ -117,8 +117,8 @@ class _MailVerificationScreenState extends State<MailVerificationScreen> {
                             CustomButton(
                                 isEnabled: enabledButton,
                                 onPressed: (){
-                                  //context.read<MailBloc>().add(MailVerifyOtpEvent(email: widget.email, otp: _otpController.text));
-                                  context.pushNamed("ktpVerify");
+                                  context.read<MailBloc>().add(MailVerifyOtpEvent(email: widget.email, otp: _otpController.text));
+                                  //context.pushNamed("ktpVerify");
                                 },
                                 text : loc?.continueText ?? ""
                             )

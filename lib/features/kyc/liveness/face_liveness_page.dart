@@ -5,7 +5,7 @@ import 'package:flutter/services.dart';
 import 'package:google_mlkit_face_detection/google_mlkit_face_detection.dart';
 import 'package:camera/camera.dart';
 import 'package:zign/common/base/custom_button.dart';
-import 'package:zign/common/core/constants/app_colors.dart';
+import 'package:zign/core/constants/app_colors.dart';
 import 'package:zign/core/base/base_page.dart';
 import 'package:zign/languages/app_localizations.dart';
 

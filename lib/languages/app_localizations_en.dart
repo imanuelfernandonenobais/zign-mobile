@@ -126,6 +126,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get passMin1SpecialChar => 'Password must have at least 1 special character.';
 
   @override
+  String get registerLoadingTitle => 'Setting Up Your Account…';
+
+  @override
+  String get registerLoadingDesc => 'Hang tight! We’re getting everything ready for you.';
+
+  @override
   String get registerFailedTitle => 'Oops, this email is already in use';
 
   @override
@@ -142,6 +148,24 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get otpFailedDesc => 'The OTP seems incorrect or has expired.';
+
+  @override
+  String get ktpLoadingTitle => 'Scanning Your ID…';
+
+  @override
+  String get ktpLoadingDesc => 'Hold on a moment! We\'re extracting the details.';
+
+  @override
+  String get ktpScanFailedTitle => 'KTP Can\'t Be Read';
+
+  @override
+  String get ktpScanFailedDesc => 'We couldn\'t detect any data from your KTP. Please try taking another photo.';
+
+  @override
+  String get ktpTiedTitle => 'KTP Already Used';
+
+  @override
+  String get ktpTiedDesc => 'It looks like this KTP has been used before. If you think this is a mistake, contact us.';
 
   @override
   String get retry => 'Retry';

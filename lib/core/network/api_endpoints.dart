@@ -1,6 +1,7 @@
 enum ApiEndpoints {
   register,
-  mailVerifyOtp
+  mailVerifyOtp,
+  verificationOcr
 }
 
 class ApiEndpoint {
@@ -11,12 +12,13 @@ class ApiEndpoint {
         return '$baseUrl/auth/register';
       case ApiEndpoints.mailVerifyOtp:
         return '$baseUrl/auth/verify-otp';
+      case ApiEndpoints.verificationOcr:
+        return '$baseUrl/verification/ocr';
     }
   }
 
-  static bool isDontNeedToken(String path) {
-    if (path.contains(ApiEndpoint.getApiEndpoint(ApiEndpoints.register))
-    ) {
+  static bool isNeedAuthToken(String path) {
+    if (path.contains(ApiEndpoint.getApiEndpoint(ApiEndpoints.verificationOcr))) {
       return true;
     } else {
       return false;

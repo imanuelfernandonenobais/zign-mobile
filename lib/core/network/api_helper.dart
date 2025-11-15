@@ -1,6 +1,6 @@
 import 'package:dio/dio.dart';
 import 'package:injectable/injectable.dart';
-import 'package:zign/common/core/constants/app_constants.dart';
+import 'package:zign/core/constants/app_constants.dart';
 import 'package:zign/core/model/base_model.dart';
 import 'package:zign/core/network/api_endpoints.dart';
 import 'package:zign/core/utils/secure_storage.dart';
@@ -15,11 +15,13 @@ class ApiHelper {
       InterceptorsWrapper(
         onRequest: (options, handler) async {
           options.headers['Accept'] = 'application/json';
-          options.headers['Content-Type'] = 'application/json';
+          if (options.data is! FormData) {
+            options.headers['Content-Type'] = 'application/json';
+          }
 
           final path = options.path;
 
-          if (ApiEndpoint.isDontNeedToken(path)) {
+          if (ApiEndpoint.isNeedAuthToken(path)) {
             final authToken = await SecureStorage().read(AppConstants.AUTH_TOKEN);
             if (authToken != null && authToken.isNotEmpty) {
               options.headers['Authorization'] = 'Bearer $authToken';
@@ -79,7 +81,7 @@ class ApiHelper {
   Future<BaseModel<T>> post<T>(
       String path, {
         Map<String, dynamic>? pathParams,
-        Map<String, dynamic>? data,
+        dynamic data,
         Map<String, dynamic>? queryParameters,
         Map<String, dynamic>? headers,
         T Function(Map<String, dynamic>)? fromJson,
@@ -112,7 +114,7 @@ class ApiHelper {
   Future<BaseModel<T>> put<T>(
       String path, {
         Map<String, dynamic>? pathParams,
-        Map<String, dynamic>? data,
+        dynamic data,
         Map<String, dynamic>? queryParameters,
         Map<String, dynamic>? headers,
         T Function(Map<String, dynamic>)? fromJson,

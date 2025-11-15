@@ -1,9 +1,9 @@
 import 'package:flutter/cupertino.dart';
 import 'package:go_router/go_router.dart';
 import 'package:zign/common/base/custom_button.dart';
-import 'package:zign/common/core/constants/app_colors.dart';
-import 'package:zign/common/core/utils/assets_id.dart';
-import 'package:zign/common/core/utils/font.dart';
+import 'package:zign/core/constants/app_colors.dart';
+import 'package:zign/common/utils/assets_id.dart';
+import 'package:zign/common/utils/font.dart';
 import 'package:zign/core/base/base_page.dart';
 import 'package:zign/gen/assets.gen.dart';
 import 'package:zign/languages/app_localizations.dart';

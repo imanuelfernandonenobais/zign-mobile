@@ -4,10 +4,9 @@ import 'package:go_router/go_router.dart';
 import 'package:zign/common/base/custom_button.dart';
 import 'package:zign/common/base/custom_textfield.dart';
 import 'package:zign/common/base/linkable_text.dart';
-import 'package:zign/common/core/constants/app_colors.dart';
-import 'package:zign/common/core/utils/assets_id.dart';
-import 'package:zign/common/core/utils/font.dart';
-import 'package:zign/common/core/utils/validator.dart';
+import 'package:zign/common/utils/assets_id.dart';
+import 'package:zign/common/utils/font.dart';
+import 'package:zign/common/utils/validator.dart';
 import 'package:zign/common/widgets/bottom_sheet_dialog_status.dart';
 import 'package:zign/core/base/state/processing_state.dart';
 import 'package:zign/features/auth/bloc/auth_bloc.dart';
@@ -107,21 +106,16 @@ class _RegisterScreenState extends State<RegisterScreen> {
         isEnabled: enabledButton,
         onPressed: (){
           if (enabledButton) {
-            // context.read<AuthBloc>().add(AuthRegisterEvent(
-            //     email : _mailController.text,
-            //     password: _passwordController.text,
-            //     confirm_password: _passwordController.text,
-            //     name: _nameController.text
-            // ));
-            context.pushNamed("mailVerification" , extra: _mailController.text);
+            context.read<AuthBloc>().add(AuthRegisterEvent(
+                email : _mailController.text,
+                password: _passwordController.text,
+                confirm_password: _passwordController.text,
+                name: _nameController.text
+            ));
+            //context.pushNamed("mailVerification" , extra: _mailController.text);
           }
         },
         text: loc?.continueText ?? "");
-    if(state.registerLoading?.status == ProcessingStatus.processing){
-      defaultContinue = const Center(
-          child : CircularProgressIndicator()
-      );
-    }
     return Padding(
         padding : const EdgeInsets.only(top : 6),
         child : defaultContinue
@@ -145,10 +139,28 @@ class _RegisterScreenState extends State<RegisterScreen> {
     return BlocProvider(
         create : (context) => getIt<AuthBloc>(),
         child : BlocListener<AuthBloc , AuthState>(
-            listener : (context , state){
-              if(state.registerLoading?.status == ProcessingStatus.success){
+            listener : (context , state) async {
+              if(state.registerLoading?.status == ProcessingStatus.processing){
+                BottomSheetDialogStatus.show(
+                  context,
+                  icon: getAssets(Assets.icons.icHourglass).toSvgPicture(width : 120 , height : 120),
+                  titleText: Text(
+                    loc?.registerLoadingTitle ?? "",
+                    style : AppFont.getFont(scale: AppFontTypeScale.titleLarge),
+                    textAlign: TextAlign.center,
+                  ),
+                  subtitleText: Text(
+                    loc?.registerLoadingDesc ?? "",
+                    style : AppFont.getFont(scale: AppFontTypeScale.bodyDefault),
+                    textAlign: TextAlign.center,
+                  )
+                );
+              } else if(state.registerLoading?.status == ProcessingStatus.success){
+                BottomSheetDialogStatus.dismiss(context);
+                await Future.delayed(const Duration(milliseconds: 300));
                 context.pushNamed("mailVerification" , extra: _mailController.text);
               } else if(state.registerLoading?.status == ProcessingStatus.failure){
+                BottomSheetDialogStatus.dismiss(context);
                 BottomSheetDialogStatus.show(
                     context,
                     icon : getAssets(Assets.icons.icMailTaken).toSvgPicture(width : 120 , height : 120),

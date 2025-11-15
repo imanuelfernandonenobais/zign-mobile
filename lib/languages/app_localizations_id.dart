@@ -126,6 +126,12 @@ class AppLocalizationsId extends AppLocalizations {
   String get passMin1SpecialChar => 'Password harus memiliki minimal 1 karakter spesial.';
 
   @override
+  String get registerLoadingTitle => 'Lagi Buat Akun Buat Kamu…';
+
+  @override
+  String get registerLoadingDesc => 'Tunggu sebentar ya! Proses registrasinya lagi jalan.';
+
+  @override
   String get registerFailedTitle => 'Wah, emailnya udah dipakai';
 
   @override
@@ -142,6 +148,24 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get otpFailedDesc => 'Kayaknya OTP-nya salah atau sudah kadaluarsa.';
+
+  @override
+  String get ktpLoadingTitle => 'Lagi Baca KTP Kamu…';
+
+  @override
+  String get ktpLoadingDesc => 'Tahan dulu ya! Kami lagi ekstrak datanya.';
+
+  @override
+  String get ktpScanFailedTitle => 'KTP Nggak Terbaca';
+
+  @override
+  String get ktpScanFailedDesc => 'Kami nggak bisa mendeteksi data KTP-nya. Silakan foto ulang.';
+
+  @override
+  String get ktpTiedTitle => 'KTP Nya Udah Kepakai';
+
+  @override
+  String get ktpTiedDesc => 'Kayaknya KTP ini sudah pernah dipakai. Kalau merasa belum, hubungi kami.';
 
   @override
   String get retry => 'Coba Lagi';

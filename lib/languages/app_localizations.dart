@@ -329,6 +329,18 @@ abstract class AppLocalizations {
   /// **'Password must have at least 1 special character.'**
   String get passMin1SpecialChar;
 
+  /// No description provided for @registerLoadingTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Setting Up Your Account…'**
+  String get registerLoadingTitle;
+
+  /// No description provided for @registerLoadingDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Hang tight! We’re getting everything ready for you.'**
+  String get registerLoadingDesc;
+
   /// No description provided for @registerFailedTitle.
   ///
   /// In en, this message translates to:
@@ -364,6 +376,42 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'The OTP seems incorrect or has expired.'**
   String get otpFailedDesc;
+
+  /// No description provided for @ktpLoadingTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Scanning Your ID…'**
+  String get ktpLoadingTitle;
+
+  /// No description provided for @ktpLoadingDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Hold on a moment! We\'re extracting the details.'**
+  String get ktpLoadingDesc;
+
+  /// No description provided for @ktpScanFailedTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'KTP Can\'t Be Read'**
+  String get ktpScanFailedTitle;
+
+  /// No description provided for @ktpScanFailedDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'We couldn\'t detect any data from your KTP. Please try taking another photo.'**
+  String get ktpScanFailedDesc;
+
+  /// No description provided for @ktpTiedTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'KTP Already Used'**
+  String get ktpTiedTitle;
+
+  /// No description provided for @ktpTiedDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'It looks like this KTP has been used before. If you think this is a mistake, contact us.'**
+  String get ktpTiedDesc;
 
   /// No description provided for @retry.
   ///

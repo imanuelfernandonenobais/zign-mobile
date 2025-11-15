@@ -1,8 +1,7 @@
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
-import 'package:zign/common/core/utils/font.dart';
-
-import '../core/constants/app_colors.dart';
+import 'package:zign/common/utils/font.dart';
+import 'package:zign/core/constants/app_colors.dart';
 
 class LinkableText extends StatelessWidget {
   /// The full text to be displayed.
