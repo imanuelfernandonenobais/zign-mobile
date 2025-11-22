@@ -275,6 +275,36 @@ abstract class AppLocalizations {
   /// **'Enable Camera'**
   String get cameraPermissionEnable;
 
+  /// No description provided for @storagePermissionTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Zign would like to access your storage to save this file'**
+  String get storagePermissionTitle;
+
+  /// No description provided for @storagePermissionDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Allow this permission for this application to save your file'**
+  String get storagePermissionDesc;
+
+  /// No description provided for @storagePermissionEnable.
+  ///
+  /// In en, this message translates to:
+  /// **'Allow storage'**
+  String get storagePermissionEnable;
+
+  /// No description provided for @storageDeniedTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Oops, no storage access'**
+  String get storageDeniedTitle;
+
+  /// No description provided for @storageDeniedDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Please give the permission for accessing the storage to save your file'**
+  String get storageDeniedDesc;
+
   /// No description provided for @uploadDocumentHeaderTitle.
   ///
   /// In en, this message translates to:
@@ -286,6 +316,114 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Upload'**
   String get uploadButton;
+
+  /// No description provided for @uploadDocLoadingTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Working on It'**
+  String get uploadDocLoadingTitle;
+
+  /// No description provided for @uploadDocLoadingDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Your file on its way'**
+  String get uploadDocLoadingDesc;
+
+  /// No description provided for @uploadDocFailedTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Oops! Upload Error'**
+  String get uploadDocFailedTitle;
+
+  /// No description provided for @uploadDocFailedDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'We couldn’t finish the upload. Wanna retry?'**
+  String get uploadDocFailedDesc;
+
+  /// No description provided for @uploadDocSignTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Time to sign!'**
+  String get uploadDocSignTitle;
+
+  /// No description provided for @uploadDocSignDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Your file’s in — you can sign it right away.'**
+  String get uploadDocSignDesc;
+
+  /// No description provided for @uploadDocSignYes.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign now'**
+  String get uploadDocSignYes;
+
+  /// No description provided for @uploadDocSignLater.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign later'**
+  String get uploadDocSignLater;
+
+  /// No description provided for @uploadSignatureHeaderTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Write Signature'**
+  String get uploadSignatureHeaderTitle;
+
+  /// No description provided for @uploadSignatureButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Upload'**
+  String get uploadSignatureButton;
+
+  /// No description provided for @uploadSignLoadingTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Hang Tight'**
+  String get uploadSignLoadingTitle;
+
+  /// No description provided for @uploadSignLoadingDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'We’re adding your signature…'**
+  String get uploadSignLoadingDesc;
+
+  /// No description provided for @uploadSignFailedTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Oops! Something Went Wrong'**
+  String get uploadSignFailedTitle;
+
+  /// No description provided for @uploadSignFailedDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'We couldn’t upload your signature. Try again?'**
+  String get uploadSignFailedDesc;
+
+  /// No description provided for @uploadSignTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Time to use it!'**
+  String get uploadSignTitle;
+
+  /// No description provided for @uploadSignDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Your signature is in — you can use it to sign your document'**
+  String get uploadSignDesc;
+
+  /// No description provided for @uploadSignYes.
+  ///
+  /// In en, this message translates to:
+  /// **'Use now'**
+  String get uploadSignYes;
+
+  /// No description provided for @uploadSignLater.
+  ///
+  /// In en, this message translates to:
+  /// **'Use later'**
+  String get uploadSignLater;
 
   /// No description provided for @hello.
   ///
@@ -491,11 +629,47 @@ abstract class AppLocalizations {
   /// **'Please look straight and hold still'**
   String get faceHoldStill;
 
+  /// No description provided for @uploadDocumentHin.
+  ///
+  /// In en, this message translates to:
+  /// **'Click here to choose your PDF document'**
+  String get uploadDocumentHin;
+
+  /// No description provided for @todayLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Today'**
+  String get todayLabel;
+
+  /// No description provided for @yesterdayLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Yesterday'**
+  String get yesterdayLabel;
+
   /// No description provided for @retry.
   ///
   /// In en, this message translates to:
   /// **'Retry'**
   String get retry;
+
+  /// No description provided for @documentsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Documents'**
+  String get documentsTitle;
+
+  /// No description provided for @signatureTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Signatures'**
+  String get signatureTitle;
+
+  /// No description provided for @profileTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Profile'**
+  String get profileTitle;
 
   /// No description provided for @submitText.
   ///
@@ -532,6 +706,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Open Settings'**
   String get openSettings;
+
+  /// No description provided for @clearText.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear'**
+  String get clearText;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

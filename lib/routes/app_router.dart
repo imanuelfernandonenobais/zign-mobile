@@ -6,6 +6,7 @@ import 'package:zign/features/document/upload_document_screen.dart';
 import 'package:zign/features/email/mail_verification_screen.dart';
 import 'package:zign/features/kyc/ktp_verify_screen.dart';
 import 'package:zign/features/main/main_screen.dart';
+import 'package:zign/features/signature/upload_signature_screen.dart';
 import 'package:zign/features/splash/splash_screen.dart';
 
 class AppRouter {
@@ -48,6 +49,11 @@ class AppRouter {
         name : 'uploadDocument',
         path : '/uploadDocument',
         builder : (context , state) => UploadDocumentScreen()
+      ),
+      GoRoute(
+        name : 'uploadSignature',
+        path : '/uploadSignature',
+        builder : (context , state) => UploadSignatureScreen()
       ),
       GoRoute(
         name : 'mainScreen',

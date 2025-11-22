@@ -42,10 +42,49 @@ Object? _$nullableGenericToJson<T>(
 ) =>
     input == null ? null : toJson(input);
 
-ErrorCode _$ErrorCodeFromJson(Map<String, dynamic> json) => ErrorCode(
-      code: json['code'] as String?,
+BasePaginateData<T> _$BasePaginateDataFromJson<T>(
+  Map<String, dynamic> json,
+  T Function(Object? json) fromJsonT,
+) =>
+    BasePaginateData<T>(
+      count_total_size: (json['count_total_size'] as num?)?.toInt(),
+      count_total_page: (json['count_total_page'] as num?)?.toInt(),
+      count_total: (json['count_total'] as num?)?.toInt(),
+      previous_page: (json['previous_page'] as num?)?.toInt(),
+      next_page: (json['next_page'] as num?)?.toInt(),
+      rowsData: json['rows_data'] == null
+          ? null
+          : RowsData<T>.fromJson(json['rows_data'] as Map<String, dynamic>,
+              (value) => fromJsonT(value)),
     );
 
-Map<String, dynamic> _$ErrorCodeToJson(ErrorCode instance) => <String, dynamic>{
-      'code': instance.code,
+Map<String, dynamic> _$BasePaginateDataToJson<T>(
+  BasePaginateData<T> instance,
+  Object? Function(T value) toJsonT,
+) =>
+    <String, dynamic>{
+      'count_total_size': instance.count_total_size,
+      'count_total_page': instance.count_total_page,
+      'count_total': instance.count_total,
+      'previous_page': instance.previous_page,
+      'next_page': instance.next_page,
+      'rows_data': instance.rowsData?.toJson(
+        (value) => toJsonT(value),
+      ),
+    };
+
+RowsData<T> _$RowsDataFromJson<T>(
+  Map<String, dynamic> json,
+  T Function(Object? json) fromJsonT,
+) =>
+    RowsData<T>(
+      docs: (json['docs'] as List<dynamic>?)?.map(fromJsonT).toList(),
+    );
+
+Map<String, dynamic> _$RowsDataToJson<T>(
+  RowsData<T> instance,
+  Object? Function(T value) toJsonT,
+) =>
+    <String, dynamic>{
+      'docs': instance.docs?.map(toJsonT).toList(),
     };

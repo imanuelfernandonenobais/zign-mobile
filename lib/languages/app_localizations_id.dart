@@ -99,10 +99,79 @@ class AppLocalizationsId extends AppLocalizations {
   String get cameraPermissionEnable => 'Aktifkan Kamera';
 
   @override
+  String get storagePermissionTitle => 'Zign ingin mengakses penyimpanan Anda untuk menyimpan file ini';
+
+  @override
+  String get storagePermissionDesc => 'Izinkan izin ini agar aplikasi dapat menyimpan file Anda';
+
+  @override
+  String get storagePermissionEnable => 'Izinkan penyimpanan';
+
+  @override
+  String get storageDeniedTitle => 'Oops, tidak ada akses penyimpanan';
+
+  @override
+  String get storageDeniedDesc => 'Harap berikan izin untuk mengakses penyimpanan agar file Anda dapat disimpan';
+
+  @override
   String get uploadDocumentHeaderTitle => 'Unggah Dokumen';
 
   @override
   String get uploadButton => 'Unggah';
+
+  @override
+  String get uploadDocLoadingTitle => 'Sedang Diproses';
+
+  @override
+  String get uploadDocLoadingDesc => 'File kamu sedang dikirim';
+
+  @override
+  String get uploadDocFailedTitle => 'Ups! Terjadi Kesalahan';
+
+  @override
+  String get uploadDocFailedDesc => 'Upload-nya gagal diselesaikan. Mau coba lagi?';
+
+  @override
+  String get uploadDocSignTitle => 'Saatnya tanda tangan!';
+
+  @override
+  String get uploadDocSignDesc => 'File kamu sudah masuk — bisa langsung ditandatangani sekarang.';
+
+  @override
+  String get uploadDocSignYes => 'Tanda tangan sekarang';
+
+  @override
+  String get uploadDocSignLater => 'Nanti saja';
+
+  @override
+  String get uploadSignatureHeaderTitle => 'Tulis Tanda Tangan';
+
+  @override
+  String get uploadSignatureButton => 'Unggah';
+
+  @override
+  String get uploadSignLoadingTitle => 'Tunggu Sebentar';
+
+  @override
+  String get uploadSignLoadingDesc => 'Kami sedang menambahkan tanda tanganmu…';
+
+  @override
+  String get uploadSignFailedTitle => 'Oops! Terjadi Kesalahan';
+
+  @override
+  String get uploadSignFailedDesc => 'Kami gagal mengunggah tanda tanganmu. Mau coba lagi?';
+
+  @override
+  String get uploadSignTitle => 'Saatnya menggunakannya!';
+
+  @override
+  String get uploadSignDesc => 'Tandatangan Anda sudah siap — Anda bisa menggunakannya untuk menandatangani dokumen';
+
+  @override
+  String get uploadSignYes => 'Gunakan sekarang';
+
+  @override
+  String get uploadSignLater => 'Gunakan nanti';
 
   @override
   String get hello => 'Halo';
@@ -207,7 +276,25 @@ class AppLocalizationsId extends AppLocalizations {
   String get faceHoldStill => 'Silakan lihat lurus dan tetap diam';
 
   @override
+  String get uploadDocumentHin => 'Klik di sini untuk memilih dokumen PDF mu';
+
+  @override
+  String get todayLabel => 'Hari ini';
+
+  @override
+  String get yesterdayLabel => 'Kemarin';
+
+  @override
   String get retry => 'Coba Lagi';
+
+  @override
+  String get documentsTitle => 'Dokumen';
+
+  @override
+  String get signatureTitle => 'Tanda Tangan';
+
+  @override
+  String get profileTitle => 'Profil';
 
   @override
   String get submitText => 'Kirim';
@@ -226,4 +313,7 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get openSettings => 'Buka Pengaturan';
+
+  @override
+  String get clearText => 'Bersihkan';
 }

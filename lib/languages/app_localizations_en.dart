@@ -99,10 +99,79 @@ class AppLocalizationsEn extends AppLocalizations {
   String get cameraPermissionEnable => 'Enable Camera';
 
   @override
+  String get storagePermissionTitle => 'Zign would like to access your storage to save this file';
+
+  @override
+  String get storagePermissionDesc => 'Allow this permission for this application to save your file';
+
+  @override
+  String get storagePermissionEnable => 'Allow storage';
+
+  @override
+  String get storageDeniedTitle => 'Oops, no storage access';
+
+  @override
+  String get storageDeniedDesc => 'Please give the permission for accessing the storage to save your file';
+
+  @override
   String get uploadDocumentHeaderTitle => 'Upload Document';
 
   @override
   String get uploadButton => 'Upload';
+
+  @override
+  String get uploadDocLoadingTitle => 'Working on It';
+
+  @override
+  String get uploadDocLoadingDesc => 'Your file on its way';
+
+  @override
+  String get uploadDocFailedTitle => 'Oops! Upload Error';
+
+  @override
+  String get uploadDocFailedDesc => 'We couldn’t finish the upload. Wanna retry?';
+
+  @override
+  String get uploadDocSignTitle => 'Time to sign!';
+
+  @override
+  String get uploadDocSignDesc => 'Your file’s in — you can sign it right away.';
+
+  @override
+  String get uploadDocSignYes => 'Sign now';
+
+  @override
+  String get uploadDocSignLater => 'Sign later';
+
+  @override
+  String get uploadSignatureHeaderTitle => 'Write Signature';
+
+  @override
+  String get uploadSignatureButton => 'Upload';
+
+  @override
+  String get uploadSignLoadingTitle => 'Hang Tight';
+
+  @override
+  String get uploadSignLoadingDesc => 'We’re adding your signature…';
+
+  @override
+  String get uploadSignFailedTitle => 'Oops! Something Went Wrong';
+
+  @override
+  String get uploadSignFailedDesc => 'We couldn’t upload your signature. Try again?';
+
+  @override
+  String get uploadSignTitle => 'Time to use it!';
+
+  @override
+  String get uploadSignDesc => 'Your signature is in — you can use it to sign your document';
+
+  @override
+  String get uploadSignYes => 'Use now';
+
+  @override
+  String get uploadSignLater => 'Use later';
 
   @override
   String get hello => 'Hello';
@@ -207,7 +276,25 @@ class AppLocalizationsEn extends AppLocalizations {
   String get faceHoldStill => 'Please look straight and hold still';
 
   @override
+  String get uploadDocumentHin => 'Click here to choose your PDF document';
+
+  @override
+  String get todayLabel => 'Today';
+
+  @override
+  String get yesterdayLabel => 'Yesterday';
+
+  @override
   String get retry => 'Retry';
+
+  @override
+  String get documentsTitle => 'Documents';
+
+  @override
+  String get signatureTitle => 'Signatures';
+
+  @override
+  String get profileTitle => 'Profile';
 
   @override
   String get submitText => 'Submit';
@@ -226,4 +313,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get openSettings => 'Open Settings';
+
+  @override
+  String get clearText => 'Clear';
 }

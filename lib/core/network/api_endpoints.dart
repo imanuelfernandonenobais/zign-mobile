@@ -3,7 +3,11 @@ enum ApiEndpoints {
   register,
   mailVerifyOtp,
   verificationOcr,
-  verificationFace
+  verificationFace,
+  documentUpload,
+  documentList,
+  signatureList,
+  signatureUpload
 }
 
 class ApiEndpoint {
@@ -20,12 +24,24 @@ class ApiEndpoint {
         return '$baseUrl/verification/ocr';
       case ApiEndpoints.verificationFace:
         return '$baseUrl/verification/face-recognition';
+      case ApiEndpoints.documentList:
+        return '$baseUrl/document/list';
+      case ApiEndpoints.documentUpload:
+        return '$baseUrl/document/upload';
+      case ApiEndpoints.signatureList:
+        return '$baseUrl/sign/specimen';
+      case ApiEndpoints.signatureUpload:
+        return '$baseUrl/sign/upload';
     }
   }
 
   static bool isNeedAuthToken(String path) {
     if (path.contains(ApiEndpoint.getApiEndpoint(ApiEndpoints.verificationOcr)) || 
-        path.contains(ApiEndpoint.getApiEndpoint(ApiEndpoints.verificationFace))) {
+        path.contains(ApiEndpoint.getApiEndpoint(ApiEndpoints.verificationFace)) ||
+        path.contains(ApiEndpoint.getApiEndpoint(ApiEndpoints.documentList)) ||
+        path.contains(ApiEndpoint.getApiEndpoint(ApiEndpoints.documentUpload)) || 
+        path.contains(ApiEndpoint.getApiEndpoint(ApiEndpoints.signatureList)) || 
+        path.contains(ApiEndpoint.getApiEndpoint(ApiEndpoints.signatureUpload))) {
       return true;
     } else {
       return false;

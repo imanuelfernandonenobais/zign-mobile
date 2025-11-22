@@ -44,6 +44,7 @@ class BasePage extends StatefulWidget {
   final bool? centeredTitle;
   final bool forceHideBackButton;
   final Widget? trailingWidget;
+  final PreferredSizeWidget? customAppBar;
   final FutureOr<bool> Function()? onBackPressed;
 
   const BasePage(
@@ -73,6 +74,7 @@ class BasePage extends StatefulWidget {
         this.trailingWidget,
         this.forceHideBackButton = false,
         this.onBackPressed,
+        this.customAppBar,
       });
 
   @override
@@ -125,10 +127,11 @@ class _BasePageState extends State<BasePage> {
             extendBodyBehindAppBar: widget.extendBodyBehindAppBar ?? false,
             appBar: widget.hideAppBar == true
                 ? null
-                : PreferredSize(
-                preferredSize:
-                Size.fromHeight(47.0 + ((widget.subtitle?.isEmpty ?? true) ? 0 : 8)),
-                child: _appBar(context)),
+                : widget.customAppBar ??
+                PreferredSize(
+                    preferredSize:
+                    Size.fromHeight(47.0 + ((widget.subtitle?.isEmpty ?? true) ? 0 : 8)),
+                    child: _appBar(context)),
             body: bodyWidget,
           ),
         )

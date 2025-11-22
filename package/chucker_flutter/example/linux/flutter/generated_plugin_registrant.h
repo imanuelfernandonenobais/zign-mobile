@@ -1,5 +1,5 @@
 //
-//  Generated file. Do not edit.
+//  Generated file. Do not signature.
 //
 
 // clang-format off

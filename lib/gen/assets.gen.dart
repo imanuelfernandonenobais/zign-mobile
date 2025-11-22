@@ -18,8 +18,14 @@ class $AssetsIconsGen {
   /// File path: assets/icons/ic_camera.svg
   String get icCamera => 'assets/icons/ic_camera.svg';
 
+  /// File path: assets/icons/ic_document_add.svg
+  String get icDocumentAdd => 'assets/icons/ic_document_add.svg';
+
   /// File path: assets/icons/ic_failed.svg
   String get icFailed => 'assets/icons/ic_failed.svg';
+
+  /// File path: assets/icons/ic_file.svg
+  String get icFile => 'assets/icons/ic_file.svg';
 
   /// File path: assets/icons/ic_hourglass.svg
   String get icHourglass => 'assets/icons/ic_hourglass.svg';
@@ -29,6 +35,9 @@ class $AssetsIconsGen {
 
   /// File path: assets/icons/ic_mail_taken.svg
   String get icMailTaken => 'assets/icons/ic_mail_taken.svg';
+
+  /// File path: assets/icons/ic_sign.svg
+  String get icSign => 'assets/icons/ic_sign.svg';
 
   /// File path: assets/icons/identity_card.svg
   String get identityCard => 'assets/icons/identity_card.svg';
@@ -40,10 +49,13 @@ class $AssetsIconsGen {
   List<String> get values => [
         arrowBackIconBlack,
         icCamera,
+        icDocumentAdd,
         icFailed,
+        icFile,
         icHourglass,
         icKtpFind,
         icMailTaken,
+        icSign,
         identityCard,
         userVerification
       ];

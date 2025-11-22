@@ -1,5 +1,6 @@
 import 'package:dio/dio.dart';
 import 'package:injectable/injectable.dart';
+import 'package:zign/core/constants/app_constants.dart';
 import 'package:zign/core/network/base_model_interceptor.dart';
 
 @module
@@ -8,7 +9,7 @@ abstract class DioModule {
   Dio dio() {
     return Dio(
       BaseOptions(
-        baseUrl: "https://api.titikkoma.space",
+        baseUrl: AppConstants.BASE_URL,
         connectTimeout: const Duration(seconds: 30),
       ),
     )..interceptors.add(BaseModelInterceptor());

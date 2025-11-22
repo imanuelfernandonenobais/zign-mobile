@@ -1,5 +1,5 @@
 #
-# Generated file, do not edit.
+# Generated file, do not signature.
 #
 
 list(APPEND FLUTTER_PLUGIN_LIST
