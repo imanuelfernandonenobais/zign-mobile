@@ -255,64 +255,63 @@ class _SignDocumentScreenState extends State<SignDocumentScreen> {
                         },
                       ),
                     ),
-                    if(widget.signInitData.isSigned == false)
-                      Container(
-                        padding: EdgeInsets.only(
-                            left: 20,
-                            right: 20,
-                            top: 16,
+                    Container(
+                      padding: EdgeInsets.only(
+                          left: 20,
+                          right: 20,
+                          top: 16,
 
-                            bottom: MediaQuery.of(context).viewPadding.bottom + 16
-                        ),
-                        decoration: BoxDecoration(
-                            color: Colors.white,
-                            boxShadow: [
-                              BoxShadow(
-                                color: Colors.black.withOpacity(0.08),
-                                blurRadius: 10,
-                                offset: const Offset(0, -4),
-                              )
-                            ]
-                        ),
-                        child: Row(
-                          children: [
-                            Expanded(
-                                flex: 1,
-                                child: CustomButton(
-                                  onPressed: () async {
-                                    final chooseResult = await context.pushNamed("chooseSignatureScreen");
-                                    if(chooseResult != null && chooseResult is Map){
-                                      final signaturePath = chooseResult["signaturePath"];
-                                      final file = File(signaturePath);
-                                      Uint8List bytes = await file.readAsBytes();
-                                      setState(() {
-                                        _selectedSignatureId = chooseResult["signatureId"];
-                                        _selectedSignature = bytes;
-                                      });
-                                    }
-                                  },
-                                  text : loc?.singingDocumentChoose ?? "",
-                                  buttonType: CustomButtonType.Secondary,
-                                  borderColor: AppColors.primaryColor,
-                                  textColor: AppColors.primaryColor,
-                                )
-                            ),
-
-                            const SizedBox(width: 12),
-
-                            Expanded(
-                                flex: 1,
-                                child: CustomButton(
-                                  isEnabled: _selectedSignature != null,
-                                  onPressed: (){
-                                    _applyDigitalSignature(context);
-                                  },
-                                  text : loc?.signingDocumentText ?? "",
-                                )
-                            ),
-                          ],
-                        ),
+                          bottom: MediaQuery.of(context).viewPadding.bottom + 16
                       ),
+                      decoration: BoxDecoration(
+                          color: Colors.white,
+                          boxShadow: [
+                            BoxShadow(
+                              color: Colors.black.withOpacity(0.08),
+                              blurRadius: 10,
+                              offset: const Offset(0, -4),
+                            )
+                          ]
+                      ),
+                      child: Row(
+                        children: [
+                          Expanded(
+                              flex: 1,
+                              child: CustomButton(
+                                onPressed: () async {
+                                  final chooseResult = await context.pushNamed("chooseSignatureScreen");
+                                  if(chooseResult != null && chooseResult is Map){
+                                    final signaturePath = chooseResult["signaturePath"];
+                                    final file = File(signaturePath);
+                                    Uint8List bytes = await file.readAsBytes();
+                                    setState(() {
+                                      _selectedSignatureId = chooseResult["signatureId"];
+                                      _selectedSignature = bytes;
+                                    });
+                                  }
+                                },
+                                text : loc?.singingDocumentChoose ?? "",
+                                buttonType: CustomButtonType.Secondary,
+                                borderColor: AppColors.primaryColor,
+                                textColor: AppColors.primaryColor,
+                              )
+                          ),
+
+                          const SizedBox(width: 12),
+
+                          Expanded(
+                              flex: 1,
+                              child: CustomButton(
+                                isEnabled: _selectedSignature != null,
+                                onPressed: (){
+                                  _applyDigitalSignature(context);
+                                },
+                                text : loc?.signingDocumentText ?? "",
+                              )
+                          ),
+                        ],
+                      ),
+                    ),
                   ],
                 ),
               );
