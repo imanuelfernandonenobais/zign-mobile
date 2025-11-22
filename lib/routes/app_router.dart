@@ -1,4 +1,5 @@
 import 'package:go_router/go_router.dart';
+import 'package:zign/features/document/sign_document_screen.dart';
 import 'package:zign/features/kyc/liveness/face_liveness_page.dart';
 import 'package:zign/features/auth/login_screen.dart';
 import 'package:zign/features/auth/register_screen.dart';
@@ -6,6 +7,7 @@ import 'package:zign/features/document/upload_document_screen.dart';
 import 'package:zign/features/email/mail_verification_screen.dart';
 import 'package:zign/features/kyc/ktp_verify_screen.dart';
 import 'package:zign/features/main/main_screen.dart';
+import 'package:zign/features/main/signature/choose_signature_screen.dart';
 import 'package:zign/features/signature/upload_signature_screen.dart';
 import 'package:zign/features/splash/splash_screen.dart';
 
@@ -54,6 +56,21 @@ class AppRouter {
         name : 'uploadSignature',
         path : '/uploadSignature',
         builder : (context , state) => UploadSignatureScreen()
+      ),
+      GoRoute(
+        name : 'signDocumentScreen',
+        path : '/signDocumentScreen',
+        builder : (context , state){
+          final extra = state.extra as SignInitData;
+          return SignDocumentScreen(signInitData: extra);
+        }
+      ),
+      GoRoute(
+        name : 'chooseSignatureScreen',
+        path : '/chooseSignatureScreen',
+        builder : (context , state){
+          return ChooseSignatureScreen();
+        }
       ),
       GoRoute(
         name : 'mainScreen',

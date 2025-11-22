@@ -18,6 +18,7 @@ import 'package:zign/core/constants/app_colors.dart';
 import 'package:zign/core/constants/app_constants.dart';
 import 'package:zign/core/model/document/document.dart';
 import 'package:zign/core/utils/utils.dart';
+import 'package:zign/features/document/sign_document_screen.dart';
 import 'package:zign/features/main/home/bloc/home_bloc.dart';
 import 'package:zign/features/main/home/bloc/home_event.dart';
 import 'package:zign/features/main/home/bloc/home_state.dart';
@@ -130,14 +131,15 @@ class _HomeScreenState extends State<HomeScreen> {
                   )
               );
             },
-            itemBuilder : (context , index , document){
-              print("Download URL : ${AppConstants.BASE_URL}/v1/document/download/${document.id}?type=signed");
+            itemBuilder : (itemContext , index , document){
               return DocumentItem(
                 coverUrl: document.cover_url ?? "",
                 status: document.status ?? "",
                 createdAt: document.created_at ?? "",
                 downloadUrl: getDownloadUrl(document.status != null && document.status == 'SIGNED', document.id ?? ""),
-                onTap: () => print("Detail"),
+                onTap: () async {
+                  _launchSignDocument(context , document);
+                },
 
                 // Pass fungsi permission check kamu disini
                 onRequestPermission: () async {
@@ -151,6 +153,32 @@ class _HomeScreenState extends State<HomeScreen> {
             }
         )
     );
+  }
+  void _launchSignDocument(BuildContext context , Document document) async {
+    final loc = AppLocalizations.of(context);
+    final signResult = await context.pushNamed("signDocumentScreen" , extra : SignInitData(documentUrl: getDownloadUrl(document.status == "SIGNED", document.id ?? ""), documentId: document.id ?? "" , isSigned: (document.status != null && document.status == 'SIGNED')));
+    print("SIGN RESULT : $signResult");
+    if(signResult != null && signResult == true){
+      context.read<HomeBloc>().add(HomeFetchDocumentsEvent());
+      BottomSheetDialogStatus.show(
+          context,
+          icon: getAssets(Assets.icons.icSuccess).toSvgPicture(width : 120 , height : 120),
+          titleText: Text(
+              loc?.signDocumentSuccessTitle ?? "",
+              style : AppFont.getFont(scale: AppFontTypeScale.titleLarge)
+          ),
+          subtitleText: Text(
+              loc?.signDocumentSuccessDesc ?? "",
+              style : AppFont.getFont(scale: AppFontTypeScale.bodyDefault)
+          ),
+          primaryButton: CustomButton(
+              onPressed: (){
+                Navigator.of(context).pop();
+              },
+              text : loc?.signDocumentSuccessButton ?? ""
+          )
+      );
+    }
   }
   @override
   Widget build(BuildContext context) {
@@ -177,7 +205,6 @@ class _HomeScreenState extends State<HomeScreen> {
                   child : FloatingActionButton(
                     onPressed: () async {
                       final result = await context.pushNamed("uploadDocument");
-                      print("RESULT : $result");
                       if(result != null && result is Map){
                         context.read<HomeBloc>().add(HomeFetchDocumentsEvent());
                       }

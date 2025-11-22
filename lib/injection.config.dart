@@ -22,7 +22,7 @@ import 'package:zign/core/repository/mail/mail_repository.dart' as _i512;
 import 'package:zign/core/repository/signature/signature_repository.dart'
     as _i793;
 import 'package:zign/features/auth/bloc/auth_bloc.dart' as _i778;
-import 'package:zign/features/document/bloc/upload_bloc.dart' as _i511;
+import 'package:zign/features/document/bloc/document_bloc.dart' as _i337;
 import 'package:zign/features/email/bloc/mail_bloc.dart' as _i409;
 import 'package:zign/features/kyc/bloc/kyc_bloc.dart' as _i1063;
 import 'package:zign/features/main/home/bloc/home_bloc.dart' as _i365;
@@ -82,7 +82,7 @@ extension GetItInjectableX on _i174.GetIt {
           gh<_i253.ApiService>(),
           gh<_i512.MailRepository>(),
         ));
-    gh.factory<_i511.UploadBloc>(() => _i511.UploadBloc(
+    gh.factory<_i337.DocumentBloc>(() => _i337.DocumentBloc(
           gh<_i253.ApiService>(),
           gh<_i962.DocumentRepository>(),
         ));

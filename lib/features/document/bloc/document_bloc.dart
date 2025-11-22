@@ -16,25 +16,49 @@ import 'package:zign/core/repository/mail/mail_repository.dart';
 import 'package:zign/core/utils/secure_storage.dart';
 import 'package:zign/features/auth/bloc/auth_event.dart';
 import 'package:zign/features/auth/bloc/auth_state.dart';
-import 'package:zign/features/document/bloc/upload_event.dart';
-import 'package:zign/features/document/bloc/upload_state.dart';
+import 'package:zign/features/document/bloc/document_event.dart';
+import 'package:zign/features/document/bloc/document_state.dart';
 import 'package:zign/features/email/bloc/mail_event.dart';
 import 'package:zign/features/email/bloc/mail_state.dart';
 import 'package:path/path.dart' as p;
 
 @injectable
-class UploadBloc extends BaseBloc<UploadEvent , UploadState> {
+class DocumentBloc extends BaseBloc<DocumentEvent , DocumentState> {
   late final ApiService _apiService;
   late final DocumentRepository _repository;
 
-  UploadBloc(this._apiService , this._repository) : super(
-      UploadState(loading: ProcessingState(status: ProcessingStatus.idle))
+  DocumentBloc(this._apiService , this._repository) : super(
+      DocumentState(loading: ProcessingState(status: ProcessingStatus.idle))
   );
   @override
   void bindEvent() {
     on<UploadDocumentEvent>(_onUploadDocument);
+    on<SignDocumentEvent>(_onSignDocument);
   }
-  FutureOr<void> _onUploadDocument(UploadDocumentEvent event , Emitter<UploadState> emit) async {
+  FutureOr<void> _onSignDocument(SignDocumentEvent event , Emitter<DocumentState> emit) async {
+    emit(state.copyWith(
+      loading: ProcessingState(status: ProcessingStatus.processing)
+    ));
+    final response = await _repository.signDocument(
+      documentId: event.documentId,
+      signId : event.signId,
+      coordinateX: event.coordinateX,
+      coordinateY: event.coordinateY,
+      signWidth: event.signWidth,
+      signHeight: event.signHeight,
+      page : event.page
+    );
+    if(response.success == true){
+      emit(state.copyWith(
+        loading: ProcessingState(status: ProcessingStatus.success)
+      ));
+    } else {
+      emit(state.copyWith(
+        loading: ProcessingState(status: ProcessingStatus.failure)
+      ));
+    }
+  }
+  FutureOr<void> _onUploadDocument(UploadDocumentEvent event , Emitter<DocumentState> emit) async {
     emit(state.copyWith(
       loading: ProcessingState(status: ProcessingStatus.processing)
     ));

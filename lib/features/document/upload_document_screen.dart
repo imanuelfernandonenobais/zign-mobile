@@ -15,9 +15,9 @@ import 'package:zign/common/dashed_painter.dart';
 import 'package:zign/core/base/base_page.dart';
 import 'package:zign/core/constants/app_constants.dart';
 import 'package:zign/core/utils/utils.dart';
-import 'package:zign/features/document/bloc/upload_bloc.dart';
-import 'package:zign/features/document/bloc/upload_event.dart';
-import 'package:zign/features/document/bloc/upload_state.dart';
+import 'package:zign/features/document/bloc/document_bloc.dart';
+import 'package:zign/features/document/bloc/document_event.dart';
+import 'package:zign/features/document/bloc/document_state.dart';
 import 'package:zign/features/document/components/file_preview_card.dart';
 import 'package:zign/gen/assets.gen.dart';
 import 'package:zign/injection.dart';
@@ -37,8 +37,8 @@ class _UploadDocumentScreenState extends State<UploadDocumentScreen> {
   Widget build(BuildContext context) {
     final loc = AppLocalizations.of(context);
     return BlocProvider(
-      create : (context) => getIt<UploadBloc>(),
-      child : BlocListener<UploadBloc , UploadState>(
+      create : (context) => getIt<DocumentBloc>(),
+      child : BlocListener<DocumentBloc , DocumentState>(
         listener : (context , state){
           final loc = AppLocalizations.of(context);
           if(state.loading.status == ProcessingStatus.processing){
@@ -76,9 +76,8 @@ class _UploadDocumentScreenState extends State<UploadDocumentScreen> {
               ),
               secondaryButton: CustomButton(
                 onPressed: (){
-                  context.pop({
-                    AppConstants.newFile : newFile
-                  });
+                  Navigator.pop(context);
+                  _backWithStatus();
                 },
                 text : loc?.uploadDocSignLater ?? "",
                 buttonType: CustomButtonType.Secondary,
@@ -102,7 +101,7 @@ class _UploadDocumentScreenState extends State<UploadDocumentScreen> {
             );
           }
         },
-        child : BlocBuilder<UploadBloc , UploadState>(
+        child : BlocBuilder<DocumentBloc , DocumentState>(
           builder : (context , state){
             return BasePage(
                 safeTop: false,
@@ -112,14 +111,10 @@ class _UploadDocumentScreenState extends State<UploadDocumentScreen> {
                 titleColor: AppColors.primaryColor,
                 title: loc?.uploadDocumentHeaderTitle ?? "",
                 onLeftClick: (){
-                  context.pop({
-                    AppConstants.newFile : newFile
-                  });
+                  _backWithStatus();
                 },
                 onBackPressed: (){
-                  context.pop({
-                    AppConstants.newFile : newFile
-                  });
+                  _backWithStatus();
                   return false;
                 },
                 child : Container(
@@ -154,7 +149,7 @@ class _UploadDocumentScreenState extends State<UploadDocumentScreen> {
                             child : CustomButton(
                                 isEnabled: _selectedFilePath != null,
                                 onPressed: (){
-                                  context.read<UploadBloc>()
+                                  context.read<DocumentBloc>()
                                       .add(UploadDocumentEvent(filePath: _selectedFilePath!.path));
                                 },
                                 text : loc?.uploadButton ?? ""
@@ -168,6 +163,11 @@ class _UploadDocumentScreenState extends State<UploadDocumentScreen> {
         )
       )
     );
+  }
+  void _backWithStatus(){
+    context.pop({
+      AppConstants.newFile : newFile
+    });
   }
   Widget _buildPdfPickerPreview(){
     final loc = AppLocalizations.of(context);

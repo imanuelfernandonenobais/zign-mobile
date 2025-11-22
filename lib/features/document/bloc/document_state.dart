@@ -1,17 +1,17 @@
 import 'package:zign/core/base/state/loading_state.dart';
 import 'package:zign/core/base/state/processing_state.dart';
 
-class UploadState extends LoadingState {
+class DocumentState extends LoadingState {
   @override
   final ProcessingState loading;
-  UploadState({
+  DocumentState({
     required this.loading,
   });
-  UploadState copyWith({
+  DocumentState copyWith({
     ProcessingState? loading,
     ProcessingState? registerLoading
   }){
-    return UploadState(
+    return DocumentState(
       loading : loading ?? this.loading,
     );
   }

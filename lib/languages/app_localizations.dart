@@ -365,6 +365,24 @@ abstract class AppLocalizations {
   /// **'Sign later'**
   String get uploadDocSignLater;
 
+  /// No description provided for @signDocTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Document signing'**
+  String get signDocTitle;
+
+  /// No description provided for @singingDocumentChoose.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose the signature'**
+  String get singingDocumentChoose;
+
+  /// No description provided for @signingDocumentText.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign it!'**
+  String get signingDocumentText;
+
   /// No description provided for @uploadSignatureHeaderTitle.
   ///
   /// In en, this message translates to:
@@ -670,6 +688,48 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Profile'**
   String get profileTitle;
+
+  /// No description provided for @signDocumentLoadingTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Applying Your Signature…'**
+  String get signDocumentLoadingTitle;
+
+  /// No description provided for @signDocumentLoadingDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Almost done! Your document is being processed.'**
+  String get signDocumentLoadingDesc;
+
+  /// No description provided for @signDocumentFailedTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Failed to Apply Signature'**
+  String get signDocumentFailedTitle;
+
+  /// No description provided for @signDocumentFailedDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'An error occurred while processing your document. Please try again.'**
+  String get signDocumentFailedDesc;
+
+  /// No description provided for @signDocumentSuccessTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Document Signed Successfully'**
+  String get signDocumentSuccessTitle;
+
+  /// No description provided for @signDocumentSuccessDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Your digital signature has been successfully applied.'**
+  String get signDocumentSuccessDesc;
+
+  /// No description provided for @signDocumentSuccessButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Yayyy!'**
+  String get signDocumentSuccessButton;
 
   /// No description provided for @submitText.
   ///

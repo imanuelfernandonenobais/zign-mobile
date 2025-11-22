@@ -144,6 +144,15 @@ class AppLocalizationsEn extends AppLocalizations {
   String get uploadDocSignLater => 'Sign later';
 
   @override
+  String get signDocTitle => 'Document signing';
+
+  @override
+  String get singingDocumentChoose => 'Choose the signature';
+
+  @override
+  String get signingDocumentText => 'Sign it!';
+
+  @override
   String get uploadSignatureHeaderTitle => 'Write Signature';
 
   @override
@@ -295,6 +304,27 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get profileTitle => 'Profile';
+
+  @override
+  String get signDocumentLoadingTitle => 'Applying Your Signature…';
+
+  @override
+  String get signDocumentLoadingDesc => 'Almost done! Your document is being processed.';
+
+  @override
+  String get signDocumentFailedTitle => 'Failed to Apply Signature';
+
+  @override
+  String get signDocumentFailedDesc => 'An error occurred while processing your document. Please try again.';
+
+  @override
+  String get signDocumentSuccessTitle => 'Document Signed Successfully';
+
+  @override
+  String get signDocumentSuccessDesc => 'Your digital signature has been successfully applied.';
+
+  @override
+  String get signDocumentSuccessButton => 'Yayyy!';
 
   @override
   String get submitText => 'Submit';

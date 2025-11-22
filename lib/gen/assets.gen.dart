@@ -39,6 +39,12 @@ class $AssetsIconsGen {
   /// File path: assets/icons/ic_sign.svg
   String get icSign => 'assets/icons/ic_sign.svg';
 
+  /// File path: assets/icons/ic_signature.svg
+  String get icSignature => 'assets/icons/ic_signature.svg';
+
+  /// File path: assets/icons/ic_success.svg
+  String get icSuccess => 'assets/icons/ic_success.svg';
+
   /// File path: assets/icons/identity_card.svg
   String get identityCard => 'assets/icons/identity_card.svg';
 
@@ -56,6 +62,8 @@ class $AssetsIconsGen {
         icKtpFind,
         icMailTaken,
         icSign,
+        icSignature,
+        icSuccess,
         identityCard,
         userVerification
       ];

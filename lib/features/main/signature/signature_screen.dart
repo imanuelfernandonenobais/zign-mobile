@@ -8,7 +8,9 @@ import 'package:zign/common/utils/font.dart';
 import 'package:zign/common/widgets/grouped_paginated_bloc_list_view.dart';
 import 'package:zign/core/base/state/processing_state.dart';
 import 'package:zign/core/constants/app_colors.dart';
+import 'package:zign/core/constants/app_constants.dart';
 import 'package:zign/core/model/signature/signature.dart';
+import 'package:zign/core/utils/utils.dart';
 import 'package:zign/features/main/signature/bloc/signature_bloc.dart';
 import 'package:zign/features/main/signature/bloc/signature_event.dart';
 import 'package:zign/features/main/signature/bloc/signature_state.dart';
@@ -118,7 +120,15 @@ class _SignatureScreenState extends State<SignatureScreen> {
               return SignatureItem(
                 coverUrl: signature.preview_url ?? "",
                 createdAt: signature.created_at ?? "",
+                downloadUrl: signature.preview_url ?? "",
                 onTap: () => print("Detail"),
+                onRequestPermission: () async {
+                  final result = await checkAndRequestStoragePermission();
+                  if(!result){
+                    showPermissionRejectedSheet(context);
+                  }
+                  return result;
+                },
               );
             }
         )

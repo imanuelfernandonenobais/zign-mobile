@@ -31,6 +31,12 @@ class SignatureShimmerItem extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
+                  const SkeletonBox(
+                    width: 50,
+                    height: 20,
+                    borderRadius: 6,
+                  ),
+                  const SizedBox(height: 12),
                   Row(
                     children: const [
                       SkeletonBox(
@@ -51,6 +57,12 @@ class SignatureShimmerItem extends StatelessWidget {
             ),
             Row(
               children: const [
+                SkeletonBox(
+                  width: 24,
+                  height: 24,
+                  borderRadius: 4,
+                ),
+                SizedBox(width: 12),
                 SkeletonBox(
                   width: 24,
                   height: 24,

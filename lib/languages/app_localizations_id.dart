@@ -144,6 +144,15 @@ class AppLocalizationsId extends AppLocalizations {
   String get uploadDocSignLater => 'Nanti saja';
 
   @override
+  String get signDocTitle => 'Pembubuhan Dokumen';
+
+  @override
+  String get singingDocumentChoose => 'Pilih tanda tangan';
+
+  @override
+  String get signingDocumentText => 'Bubuhkan tanda tangan';
+
+  @override
   String get uploadSignatureHeaderTitle => 'Tulis Tanda Tangan';
 
   @override
@@ -295,6 +304,27 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get profileTitle => 'Profil';
+
+  @override
+  String get signDocumentLoadingTitle => 'Sedang Membubuhkan Tanda Tangan…';
+
+  @override
+  String get signDocumentLoadingDesc => 'Hampir selesai! Dokumen Anda sedang diproses.';
+
+  @override
+  String get signDocumentFailedTitle => 'Pembubuhan Tanda Tangan Gagal';
+
+  @override
+  String get signDocumentFailedDesc => 'Terjadi kesalahan saat memproses dokumen Anda. Silakan coba lagi.';
+
+  @override
+  String get signDocumentSuccessTitle => 'Document Signed Successfully';
+
+  @override
+  String get signDocumentSuccessDesc => 'Your digital signature has been successfully applied.';
+
+  @override
+  String get signDocumentSuccessButton => 'Hore!';
 
   @override
   String get submitText => 'Kirim';

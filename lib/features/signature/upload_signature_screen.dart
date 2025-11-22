@@ -19,9 +19,9 @@ import 'package:zign/common/utils/font.dart';
 import 'package:zign/core/base/base_page.dart';
 import 'package:zign/core/constants/app_constants.dart';
 import 'package:zign/core/utils/utils.dart';
-import 'package:zign/features/document/bloc/upload_bloc.dart';
-import 'package:zign/features/document/bloc/upload_event.dart';
-import 'package:zign/features/document/bloc/upload_state.dart';
+import 'package:zign/features/document/bloc/document_bloc.dart';
+import 'package:zign/features/document/bloc/document_event.dart';
+import 'package:zign/features/document/bloc/document_state.dart';
 import 'package:zign/features/signature/bloc/upload_sign_bloc.dart';
 import 'package:zign/features/signature/bloc/upload_sign_event.dart';
 import 'package:zign/features/signature/bloc/upload_sign_state.dart';
@@ -85,7 +85,8 @@ class _UploadSignatureScreenState extends State<UploadSignatureScreen> {
               ),
               secondaryButton: CustomButton(
                 onPressed: () {
-                  context.pop({AppConstants.newFile: newFile});
+                  Navigator.pop(context);
+                  _backWithStatus();
                 },
                 text: loc?.uploadSignLater ?? "",
                 buttonType: CustomButtonType.Secondary,
@@ -126,10 +127,10 @@ class _UploadSignatureScreenState extends State<UploadSignatureScreen> {
               titleColor: AppColors.primaryColor,
               title: loc?.uploadSignatureHeaderTitle ?? "",
               onLeftClick: () {
-                context.pop({AppConstants.newFile: newFile});
+                _backWithStatus();
               },
               onBackPressed: () {
-                context.pop({AppConstants.newFile: newFile});
+                _backWithStatus();
                 return false;
               },
               child: Container(
@@ -195,6 +196,10 @@ class _UploadSignatureScreenState extends State<UploadSignatureScreen> {
         ),
       ),
     );
+  }
+
+  void _backWithStatus(){
+    context.pop({AppConstants.newFile: newFile});
   }
 
   Widget _buildSignaturePadArea(AppLocalizations? loc) {
