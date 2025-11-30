@@ -1,9 +1,12 @@
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
+import 'package:zign/common/utils/assets_id.dart';
+import 'package:zign/core/constants/app_colors.dart';
 import 'package:zign/features/main/signature/signature_screen.dart';
 import 'package:zign/features/main/help/help_screen.dart';
 import 'package:zign/features/main/home/home_screen.dart';
 import 'package:zign/features/main/profile/profile_screen.dart' show ProfileScreen;
+import 'package:zign/gen/assets.gen.dart';
 import 'package:zign/languages/app_localizations.dart';
 import 'package:zign/languages/app_localizations_en.dart';
 
@@ -67,19 +70,19 @@ class _MainScreenState extends State<MainScreen> {
             children: <Widget>[
               _buildTabItem(
                 index: 0,
-                icon: Icons.home_outlined,
+                icon: getAssets(Assets.icons.icDocument).toSvgPicture(width : 25 , height : 25 , color : _selectedIndex == 0 ? AppColors.primaryColor : AppColors.gray4),
                 activeIcon: Icons.home,
                 label: loc?.documentsTitle ?? "",
               ),
               _buildTabItem(
                 index: 1,
-                icon: Icons.edit_outlined,
+                icon: getAssets(Assets.icons.icSignature2).toSvgPicture(width : 25 , height : 25 , color : _selectedIndex == 1 ? AppColors.primaryColor : AppColors.gray4),
                 activeIcon: Icons.edit,
                 label: loc?.signatureTitle ?? "",
               ),
               _buildTabItem(
                 index: 2,
-                icon: Icons.person_outline,
+                icon: getAssets(Assets.icons.icProfile).toSvgPicture(width : 25 , height : 25 , color : _selectedIndex == 2 ? AppColors.primaryColor : AppColors.gray4),
                 activeIcon: Icons.person,
                 label: loc?.profileTitle ?? "",
               ),
@@ -92,7 +95,7 @@ class _MainScreenState extends State<MainScreen> {
 
   Widget _buildTabItem({
     required int index,
-    required IconData icon,
+    required Widget icon,
     required IconData activeIcon,
     required String label,
   }) {
@@ -106,10 +109,7 @@ class _MainScreenState extends State<MainScreen> {
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            Icon(
-              isSelected ? activeIcon : icon,
-              color: isSelected ? activeColor : inactiveColor,
-            ),
+            icon,
             const SizedBox(height: 4),
             Text(
               label,

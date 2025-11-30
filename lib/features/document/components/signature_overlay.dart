@@ -41,9 +41,10 @@ class _SignatureOverlayState extends State<SignatureOverlay> {
 
   // --- KONFIGURASI UX ---
   static const double handleSize = 16.0;      // Ukuran visual bulatan pink
-  static const double touchTargetSize = 48.0; // Area sentuh transparan (diperbesar agar mudah ditarik)
-  static const double minWidth = 50.0;
-  static const double maxWidth = 400.0;
+  static const double touchTargetSize = 48.0; // Area sentuh transparan
+  static const double minWidth = 30.0;
+  static const double maxWidth = 600.0;
+  static const double minHeight = 30.0;       // Minimum height agar tidak error
 
   @override
   void initState() {
@@ -76,32 +77,37 @@ class _SignatureOverlayState extends State<SignatureOverlay> {
     return targetW.clamp(minWidth, maxWidth);
   }
 
+  double _clampHeight(double targetH) {
+    // Batasan tinggi opsional, bisa disesuaikan
+    return targetH.clamp(minHeight, maxWidth * 2);
+  }
+
   void _updateGeometry(double newW, double newH, Offset newPos) {
     setState(() {
       w = newW;
       h = newH;
       pos = newPos;
+      // PENTING: Update aspect ratio agar handler sudut mengikuti bentuk baru
+      if (h > 0) aspectRatio = w / h;
     });
     widget.onResize(w, h, pos);
   }
 
   @override
   Widget build(BuildContext context) {
-    // Offset ini memastikan titik TENGAH area sentuh ada tepat di sudut border gambar.
+    // Offset ini memastikan titik TENGAH area sentuh ada tepat di garis border
     const double offset = -touchTargetSize / 2;
 
     return Positioned(
       left: pos.dx,
       top: pos.dy,
-      // Kita tidak set width/height di Positioned ini agar Stack bisa meluap (overflow)
-      // untuk menampung handle yang keluar dari kotak.
       child: SizedBox(
         width: w,
         height: h,
         child: Stack(
-          clipBehavior: Clip.none, // PENTING: Agar handle terlihat & bisa disentuh di luar kotak
+          clipBehavior: Clip.none,
           children: [
-            // 1. GAMBAR UTAMA (Geser & Zoom)
+            // 1. GAMBAR UTAMA (Geser & Zoom Proposional)
             Positioned.fill(
               child: GestureDetector(
                 onScaleStart: (details) {
@@ -111,12 +117,11 @@ class _SignatureOverlayState extends State<SignatureOverlay> {
                   _startFocalPoint = details.focalPoint;
                 },
                 onScaleUpdate: (details) {
-                  // Scale Logic
+                  // Scale Logic (Tetap Proposional saat pinch zoom)
                   double targetW = _startW * details.scale;
                   double newW = _clampWidth(targetW);
                   double newH = newW / aspectRatio;
 
-                  // Position Logic (Center Zoom)
                   Offset dragDelta = details.focalPoint - _startFocalPoint;
                   double diffW = newW - _startW;
                   double diffH = newH - _startH;
@@ -136,84 +141,142 @@ class _SignatureOverlayState extends State<SignatureOverlay> {
                     color: const Color(0xFFFFE4EC).withOpacity(0.3),
                     child: Image.memory(
                       widget.image,
-                      fit: BoxFit.contain,
+                      fit: BoxFit.fill, // Pastikan FILL agar mengikuti perubahan H & W independen
                     ),
                   ),
                 ),
               ),
             ),
 
-            // // 2. HANDLE: TOP-LEFT
-            // Positioned(
-            //   top: offset,
-            //   left: offset,
-            //   child: _buildCornerHandle(
-            //     cursor: SystemMouseCursors.resizeUpLeft,
-            //     onDrag: (delta) {
-            //       double changeW = -delta.dx;
-            //       double targetW = w + changeW;
-            //       double newW = _clampWidth(targetW);
-            //       double newH = newW / aspectRatio;
-            //
-            //       double shiftX = newW - w;
-            //       double shiftY = newH - h;
-            //       _updateGeometry(newW, newH, pos - Offset(shiftX, shiftY));
-            //     },
-            //   ),
-            // ),
-            //
-            // // 3. HANDLE: TOP-RIGHT
-            // Positioned(
-            //   top: offset,
-            //   right: offset,
-            //   child: _buildCornerHandle(
-            //     cursor: SystemMouseCursors.resizeUpRight,
-            //     onDrag: (delta) {
-            //       double changeW = delta.dx;
-            //       double targetW = w + changeW;
-            //       double newW = _clampWidth(targetW);
-            //       double newH = newW / aspectRatio;
-            //
-            //       double shiftY = newH - h;
-            //       _updateGeometry(newW, newH, pos - Offset(0, shiftY));
-            //     },
-            //   ),
-            // ),
-            //
-            // // 4. HANDLE: BOTTOM-LEFT
-            // Positioned(
-            //   bottom: offset,
-            //   left: offset,
-            //   child: _buildCornerHandle(
-            //     cursor: SystemMouseCursors.resizeDownLeft,
-            //     onDrag: (delta) {
-            //       double changeW = -delta.dx;
-            //       double targetW = w + changeW;
-            //       double newW = _clampWidth(targetW);
-            //       double newH = newW / aspectRatio;
-            //
-            //       double shiftX = newW - w;
-            //       _updateGeometry(newW, newH, pos - Offset(shiftX, 0));
-            //     },
-            //   ),
-            // ),
-            //
-            // // 5. HANDLE: BOTTOM-RIGHT
-            // Positioned(
-            //   bottom: offset,
-            //   right: offset,
-            //   child: _buildCornerHandle(
-            //     cursor: SystemMouseCursors.resizeDownRight,
-            //     onDrag: (delta) {
-            //       double changeW = delta.dx;
-            //       double targetW = w + changeW;
-            //       double newW = _clampWidth(targetW);
-            //       double newH = newW / aspectRatio;
-            //
-            //       _updateGeometry(newW, newH, pos);
-            //     },
-            //   ),
-            // ),
+            // --- HANDLER SUDUT (Proposional) ---
+
+            // 2. TOP-LEFT
+            Positioned(
+              top: offset,
+              left: offset,
+              child: _buildCornerHandle(
+                cursor: SystemMouseCursors.resizeUpLeft,
+                onDrag: (delta) {
+                  double changeW = -delta.dx;
+                  double targetW = _clampWidth(w + changeW);
+                  double newH = targetW / aspectRatio;
+                  double shiftX = targetW - w;
+                  double shiftY = newH - h;
+                  _updateGeometry(targetW, newH, pos - Offset(shiftX, shiftY));
+                },
+              ),
+            ),
+
+            // 3. TOP-RIGHT
+            Positioned(
+              top: offset,
+              right: offset,
+              child: _buildCornerHandle(
+                cursor: SystemMouseCursors.resizeUpRight,
+                onDrag: (delta) {
+                  double changeW = delta.dx;
+                  double targetW = _clampWidth(w + changeW);
+                  double newH = targetW / aspectRatio;
+                  double shiftY = newH - h;
+                  _updateGeometry(targetW, newH, pos - Offset(0, shiftY));
+                },
+              ),
+            ),
+
+            // 4. BOTTOM-LEFT
+            Positioned(
+              bottom: offset,
+              left: offset,
+              child: _buildCornerHandle(
+                cursor: SystemMouseCursors.resizeDownLeft,
+                onDrag: (delta) {
+                  double changeW = -delta.dx;
+                  double targetW = _clampWidth(w + changeW);
+                  double newH = targetW / aspectRatio;
+                  double shiftX = targetW - w;
+                  _updateGeometry(targetW, newH, pos - Offset(shiftX, 0));
+                },
+              ),
+            ),
+
+            // 5. BOTTOM-RIGHT
+            Positioned(
+              bottom: offset,
+              right: offset,
+              child: _buildCornerHandle(
+                cursor: SystemMouseCursors.resizeDownRight,
+                onDrag: (delta) {
+                  double changeW = delta.dx;
+                  double targetW = _clampWidth(w + changeW);
+                  double newH = targetW / aspectRatio;
+                  _updateGeometry(targetW, newH, pos);
+                },
+              ),
+            ),
+
+            // --- HANDLER TENGAH (Independen / Stretch) ---
+
+            // 6. TOP-CENTER (Ubah Height & Y)
+            Positioned(
+              top: offset,
+              left: (w / 2) + offset, // Tengah Horizontal
+              child: _buildCornerHandle(
+                cursor: SystemMouseCursors.resizeUp,
+                onDrag: (delta) {
+                  double changeH = -delta.dy;
+                  double targetH = _clampHeight(h + changeH);
+                  double shiftY = targetH - h;
+                  // Lebar (w) tetap, X tetap. Hanya H dan Y berubah.
+                  _updateGeometry(w, targetH, pos - Offset(0, shiftY));
+                },
+              ),
+            ),
+
+            // 7. BOTTOM-CENTER (Ubah Height saja)
+            Positioned(
+              bottom: offset,
+              left: (w / 2) + offset, // Tengah Horizontal
+              child: _buildCornerHandle(
+                cursor: SystemMouseCursors.resizeDown,
+                onDrag: (delta) {
+                  double changeH = delta.dy;
+                  double targetH = _clampHeight(h + changeH);
+                  // Lebar (w) tetap, Posisi (pos) tetap. Hanya H berubah.
+                  _updateGeometry(w, targetH, pos);
+                },
+              ),
+            ),
+
+            // 8. LEFT-CENTER (Ubah Width & X)
+            Positioned(
+              top: (h / 2) + offset, // Tengah Vertikal
+              left: offset,
+              child: _buildCornerHandle(
+                cursor: SystemMouseCursors.resizeLeft,
+                onDrag: (delta) {
+                  double changeW = -delta.dx;
+                  double targetW = _clampWidth(w + changeW);
+                  double shiftX = targetW - w;
+                  // Tinggi (h) tetap, Y tetap. Hanya W dan X berubah.
+                  _updateGeometry(targetW, h, pos - Offset(shiftX, 0));
+                },
+              ),
+            ),
+
+            // 9. RIGHT-CENTER (Ubah Width saja)
+            Positioned(
+              top: (h / 2) + offset, // Tengah Vertikal
+              right: offset,
+              child: _buildCornerHandle(
+                cursor: SystemMouseCursors.resizeRight,
+                onDrag: (delta) {
+                  double changeW = delta.dx;
+                  double targetW = _clampWidth(w + changeW);
+                  // Tinggi (h) tetap, Posisi (pos) tetap. Hanya W berubah.
+                  _updateGeometry(targetW, h, pos);
+                },
+              ),
+            ),
           ],
         ),
       ),
@@ -225,7 +288,6 @@ class _SignatureOverlayState extends State<SignatureOverlay> {
     required Function(Offset delta) onDrag,
   }) {
     return GestureDetector(
-      // HitTestBehavior.opaque PENTING agar area transparan tetap bisa disentuh!
       behavior: HitTestBehavior.opaque,
       onPanUpdate: (details) {
         onDrag(details.delta);
@@ -233,15 +295,13 @@ class _SignatureOverlayState extends State<SignatureOverlay> {
       child: MouseRegion(
         cursor: cursor,
         child: Container(
-          width: touchTargetSize, // 48.0 (Luas)
-          height: touchTargetSize,// 48.0 (Luas)
+          width: touchTargetSize,
+          height: touchTargetSize,
           alignment: Alignment.center,
-          // Debug color (hapus komentarnya jika ingin melihat area sentuh):
-          // color: Colors.green.withOpacity(0.3),
           color: Colors.transparent,
           child: Container(
-            width: handleSize, // 16.0 (Visual kecil)
-            height: handleSize,// 16.0 (Visual kecil)
+            width: handleSize,
+            height: handleSize,
             decoration: BoxDecoration(
               color: const Color(0xFFE36A87),
               shape: BoxShape.circle,
@@ -261,7 +321,6 @@ class _SignatureOverlayState extends State<SignatureOverlay> {
   }
 }
 
-// Painter tetap sama
 class _DashedRectPainter extends CustomPainter {
   final Color color;
   final double strokeWidth;

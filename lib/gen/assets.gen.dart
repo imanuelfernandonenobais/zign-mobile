@@ -18,6 +18,9 @@ class $AssetsIconsGen {
   /// File path: assets/icons/ic_camera.svg
   String get icCamera => 'assets/icons/ic_camera.svg';
 
+  /// File path: assets/icons/ic_document.svg
+  String get icDocument => 'assets/icons/ic_document.svg';
+
   /// File path: assets/icons/ic_document_add.svg
   String get icDocumentAdd => 'assets/icons/ic_document_add.svg';
 
@@ -36,11 +39,17 @@ class $AssetsIconsGen {
   /// File path: assets/icons/ic_mail_taken.svg
   String get icMailTaken => 'assets/icons/ic_mail_taken.svg';
 
+  /// File path: assets/icons/ic_profile.svg
+  String get icProfile => 'assets/icons/ic_profile.svg';
+
   /// File path: assets/icons/ic_sign.svg
   String get icSign => 'assets/icons/ic_sign.svg';
 
   /// File path: assets/icons/ic_signature.svg
   String get icSignature => 'assets/icons/ic_signature.svg';
+
+  /// File path: assets/icons/ic_signature_2.svg
+  String get icSignature2 => 'assets/icons/ic_signature_2.svg';
 
   /// File path: assets/icons/ic_success.svg
   String get icSuccess => 'assets/icons/ic_success.svg';
@@ -55,14 +64,17 @@ class $AssetsIconsGen {
   List<String> get values => [
         arrowBackIconBlack,
         icCamera,
+        icDocument,
         icDocumentAdd,
         icFailed,
         icFile,
         icHourglass,
         icKtpFind,
         icMailTaken,
+        icProfile,
         icSign,
         icSignature,
+        icSignature2,
         icSuccess,
         identityCard,
         userVerification

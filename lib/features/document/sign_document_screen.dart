@@ -1,4 +1,5 @@
 import 'dart:io';
+import 'dart:ui' as ui;
 import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -150,7 +151,7 @@ class _SignDocumentScreenState extends State<SignDocumentScreen> {
                 title: loc?.signDocTitle ?? "",
                 child: Column(
                   children: [
-                    
+
                     Container(
                       padding: EdgeInsets.only(
                           top: MediaQuery.of(context).viewPadding.top + 10,
@@ -179,7 +180,7 @@ class _SignDocumentScreenState extends State<SignDocumentScreen> {
                       ),
                     ),
 
-                    
+
                     Expanded(
                       child: FutureBuilder<File?>(
                         future: _loadDocFuture,
@@ -197,7 +198,7 @@ class _SignDocumentScreenState extends State<SignDocumentScreen> {
                             );
                           }
 
-                          
+
                           if (snapshot.hasError || snapshot.data == null) {
                             return Center(
                               child: Column(
@@ -210,7 +211,7 @@ class _SignDocumentScreenState extends State<SignDocumentScreen> {
                                   TextButton(
                                       onPressed: () {
                                         setState(() {
-                                          
+
                                           _loadDocFuture = _loadDocument();
                                         });
                                       },
@@ -224,6 +225,7 @@ class _SignDocumentScreenState extends State<SignDocumentScreen> {
                             children: [
                               SfPdfViewer.file(
                                 snapshot.data!,
+                                controller: _pdfViewerController,
                                 enableDoubleTapZooming: true,
                                 canShowScrollHead: true,
                                 canShowScrollStatus: true,
@@ -284,9 +286,25 @@ class _SignDocumentScreenState extends State<SignDocumentScreen> {
                                     final signaturePath = chooseResult["signaturePath"];
                                     final file = File(signaturePath);
                                     Uint8List bytes = await file.readAsBytes();
+
+                                    final ui.Image decodedImage = await decodeImageFromList(bytes);
+
+                                    double imgW = decodedImage.width.toDouble();
+                                    double imgH = decodedImage.height.toDouble();
+
                                     setState(() {
                                       _selectedSignatureId = chooseResult["signatureId"];
                                       _selectedSignature = bytes;
+
+                                      _signatureOriginalWidth = imgW;
+                                      _signatureOriginalHeight = imgH;
+
+                                      double baseWidth = 100.0;
+
+                                      _signatureWidth = baseWidth;
+                                      _signatureHeight = baseWidth * (imgH / imgW);
+
+                                      _signaturePosition = const Offset(100, 100);
                                     });
                                   }
                                 },
@@ -321,74 +339,138 @@ class _SignDocumentScreenState extends State<SignDocumentScreen> {
     );
   }
   void _applyDigitalSignature(BuildContext context) {
-    // 1. Validasi Dokumen
-    if (_loadedDocument == null) return;
+    // 1. Validasi Data
+    if (_loadedDocument == null || _pageSize == null || _selectedSignature == null) {
+      debugPrint("Data dokumen atau signature belum siap");
+      return;
+    }
 
-    // 2. Data Halaman
-    int currentPage = _pdfViewerController.pageNumber;
-    int totalPages = _loadedDocument!.pages.count;
-    if (currentPage > totalPages) currentPage = totalPages;
-    if (currentPage < 1) currentPage = 1;
-    int pageIndex = currentPage - 1;
+    // ============================================================
+    // KONFIGURASI PENTING
+    // ============================================================
+    // Syncfusion biasanya memiliki gap default sekitar 8 logical pixel antar halaman
+    const double kPdfPageSpacing = 8.0;
 
-    // Ukuran PDF Asli
-    Size pdfPageSize = _loadedDocument!.pages[pageIndex].size;
+    // Apakah backend butuh Y dari bawah (Standard PDF)? Set true.
+    // Jika backend butuh Y dari atas (seperti koordinat layar/CSS)? Set false.
+    const bool calculateYFromBottom = true;
 
-    // 3. Data Layar & Zoom
+    // ============================================================
+    // A. HITUNG UKURAN & POSISI SIGNATURE DI LAYAR (PIXEL)
+    // ============================================================
+    final double boxW = _signatureWidth;
+    final double boxH = _signatureHeight;
+    final double imgW = _signatureOriginalWidth;
+    final double imgH = _signatureOriginalHeight;
+
+    // Hitung aspect ratio agar "Contain" di dalam kotak
+    final double scaleX = boxW / imgW;
+    final double scaleY = boxH / imgH;
+    final double scale = (scaleX < scaleY) ? scaleX : scaleY;
+
+    final double actualImgW = imgW * scale;
+    final double actualImgH = imgH * scale;
+
+    // Offset centering gambar di dalam kotak pink
+    final double offsetX = (boxW - actualImgW) / 2;
+    final double offsetY = (boxH - actualImgH) / 2;
+
+    // ============================================================
+    // B. HITUNG DIMENSI HALAMAN PDF SAAT DI-RENDER (PIXEL)
+    // ============================================================
     final double zoomLevel = _pdfViewerController.zoomLevel;
-    final double pdfRenderWidth = MediaQuery.of(context).size.width;
+    final double screenWidth = MediaQuery.of(context).size.width;
 
-    // Hitung Tinggi visual
-    final double pdfAspectRatio = pdfPageSize.height / pdfPageSize.width;
-    final double pdfRenderHeight = pdfRenderWidth * pdfAspectRatio;
+    // Lebar Halaman (Rendered)
+    final double renderedPageWidth = screenWidth * zoomLevel;
 
-    // 4. Hitung Posisi Relatif Visual
-    double screenXTotal = _signaturePosition.dx + _pdfViewerController.scrollOffset.dx;
-    double screenYTotal = _signaturePosition.dy + _pdfViewerController.scrollOffset.dy;
+    // Ambil Ukuran Asli PDF (Points)
+    final double pdfOriginalWidth = _pageSize!.width;
+    final double pdfOriginalHeight = _pageSize!.height;
 
-    double currentVisualPageHeight = pdfRenderHeight * zoomLevel;
-    double yInCurrentVisualPage = screenYTotal % currentVisualPageHeight;
+    // Hitung Tinggi Halaman (Rendered) berdasarkan rasio asli
+    final double pdfAspectRatio = pdfOriginalWidth / pdfOriginalHeight;
+    final double renderedPageHeight = renderedPageWidth / pdfAspectRatio;
 
-    // 5. KONVERSI DASAR (Proportional)
-    double xPercentage = screenXTotal / (pdfRenderWidth * zoomLevel);
-    double rawServerX = xPercentage * pdfPageSize.width;
+    // Hitung Gap/Spasi antar halaman yang ikut terkena zoom
+    final double renderedPageGap = kPdfPageSpacing * zoomLevel;
 
-    double distanceFromBottomVisual = currentVisualPageHeight - yInCurrentVisualPage - _signatureHeight;
-    double yPercentage = distanceFromBottomVisual / currentVisualPageHeight;
-    double rawServerY = yPercentage * pdfPageSize.height;
+    // Tinggi total satu blok halaman (Halaman + Gap bawahnya)
+    final double renderedPageTotalBlock = renderedPageHeight + renderedPageGap;
 
-    // 6. --- PENYESUAIAN OFFSET (PRECISE) ---
-    // X: 408.3 - 382.32 = 25.98
-    // Y: 80 - 63.77 = 16.23
+    // ============================================================
+    // C. HITUNG POSISI ABSOLUT & TENTUKAN HALAMAN
+    // ============================================================
+    final double scrollY = _pdfViewerController.scrollOffset.dy;
+    final double scrollX = _pdfViewerController.scrollOffset.dx;
 
-    double xOffsetCorrection = 25.5;
-    double yOffsetCorrection = 16.23;
+    // Posisi Y absolut pixel dari ujung paling atas scroll view
+    // Ditambah offsetY (karena gambar mungkin di tengah kotak pink)
+    final double absoluteY = scrollY + _signaturePosition.dy + offsetY;
 
-    double finalServerX = rawServerX + xOffsetCorrection;
-    double finalServerY = rawServerY + yOffsetCorrection;
-    // -------------------------------------------------
+    // Posisi X absolut pixel
+    final double absoluteX = scrollX + _signaturePosition.dx + offsetX;
 
-    // Hitung Dimensi W & H
-    double widthRatio = pdfPageSize.width / (pdfRenderWidth * zoomLevel);
-    double heightRatio = pdfPageSize.height / (pdfRenderHeight * zoomLevel);
+    // Tentukan Index Halaman
+    // Kita bagi total Y dengan (Tinggi Halaman + Gap)
+    final int pageIndex = (absoluteY / renderedPageTotalBlock).floor();
 
-    double finalServerW = _signatureWidth * widthRatio;
-    double finalServerH = _signatureHeight * heightRatio;
+    // Hitung Y relative di dalam halaman tersebut (Pixel, dari ATAS halaman)
+    // Rumus: Total Y - (Jumlah Halaman Sebelumnya * Tinggi Blok per halaman)
+    double yInPagePixel = absoluteY - (pageIndex * renderedPageTotalBlock);
 
-    // Debug Log
-    debugPrint("=== FINAL COORDINATES (PRECISE) ===");
-    debugPrint("Raw X: $rawServerX + $xOffsetCorrection = $finalServerX");
-    debugPrint("Raw Y: $rawServerY + $yOffsetCorrection = $finalServerY");
-    debugPrint("=====================================");
+    // PROTEKSI: Jika user menaruh ttd tepat di celah abu-abu (Gap)
+    // Kita paksa masuk ke batas bawah halaman
+    if (yInPagePixel > renderedPageHeight) {
+      yInPagePixel = renderedPageHeight - actualImgH;
+    }
+    if (yInPagePixel < 0) yInPagePixel = 0;
 
+    // ============================================================
+    // D. KONVERSI KE PDF POINTS (MURNI)
+    // ============================================================
+    // Scale Factor: 1 Pixel Layar = Berapa Point PDF?
+    final double scaleFactorW = pdfOriginalWidth / renderedPageWidth;
+    final double scaleFactorH = pdfOriginalHeight / renderedPageHeight;
+
+    final double xPoint = absoluteX * scaleFactorW;
+    final double wPoint = actualImgW * scaleFactorW;
+    final double hPoint = actualImgH * scaleFactorH;
+
+    // Y Point (Dari Atas/Top-Left)
+    double yPoint = yInPagePixel * scaleFactorH;
+
+    // ============================================================
+    // E. FLIP Y COORDINATE (JIKA DIPERLUKAN)
+    // ============================================================
+    // PDF standard (iText, PDFLib, Dart PDF) titik 0,0 ada di kiri BAWAH.
+    // Sedangkan Layar HP titik 0,0 ada di kiri ATAS.
+    // Jadi kita harus membalik Y nya.
+
+    if (calculateYFromBottom) {
+      // Rumus: Tinggi Halaman - Posisi Y dari Atas - Tinggi Tanda Tangan
+      yPoint = pdfOriginalHeight - yPoint - hPoint;
+    }
+
+    debugPrint("=== HASIL KALKULASI PRESISI ===");
+    debugPrint("Page Index      : ${pageIndex + 1}");
+    debugPrint("Zoom Level      : $zoomLevel");
+    debugPrint("Rendered Gap    : $renderedPageGap px");
+    debugPrint("--- Koordinat PDF Points ---");
+    debugPrint("X Point         : ${xPoint.toStringAsFixed(2)}");
+    debugPrint("Y Point         : ${yPoint.toStringAsFixed(2)} (${calculateYFromBottom ? 'From Bottom' : 'From Top'})");
+    debugPrint("W Point         : ${wPoint.toStringAsFixed(2)}");
+    debugPrint("H Point         : ${hPoint.toStringAsFixed(2)}");
+
+    // Kirim data ini ke Bloc
     context.read<DocumentBloc>().add(SignDocumentEvent(
         documentId: widget.signInitData.documentId,
         signId: _selectedSignatureId ?? "",
-        coordinateX: finalServerX,
-        coordinateY: finalServerY,
-        signWidth: 50,
-        signHeight: 76,
-        page: currentPage
+        page: pageIndex + 1,
+        coordinateX: xPoint,
+        coordinateY: yPoint,
+        signWidth: wPoint,
+        signHeight: hPoint,
     ));
   }
 }

@@ -224,7 +224,7 @@ class _UploadSignatureScreenState extends State<UploadSignatureScreen> {
               borderRadius: BorderRadius.circular(12),
               child: SfSignaturePad(
                 key: _signaturePadKey,
-                backgroundColor: Colors.white,
+                backgroundColor: Colors.transparent,
                 strokeColor: Colors.black,
                 minimumStrokeWidth: 2.0,
                 maximumStrokeWidth: 4.0,
