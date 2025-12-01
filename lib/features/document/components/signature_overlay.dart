@@ -10,6 +10,10 @@ class SignatureOverlay extends StatefulWidget {
   final double height;
   final double originalWidth;
 
+  // TAMBAHKAN 2 VARIABLE INI
+  final double boundaryWidth;
+  final double boundaryHeight;
+
   final Function(Offset newPos) onMove;
   final Function(double newW, double newH, Offset newPos) onResize;
 
@@ -20,6 +24,9 @@ class SignatureOverlay extends StatefulWidget {
     required this.width,
     required this.height,
     required this.originalWidth,
+    // WAJIB DIISI DARI PARENT
+    required this.boundaryWidth,
+    required this.boundaryHeight,
     required this.onMove,
     required this.onResize,
   });
@@ -83,14 +90,32 @@ class _SignatureOverlayState extends State<SignatureOverlay> {
   }
 
   void _updateGeometry(double newW, double newH, Offset newPos) {
+    // 1. Pastikan Ukuran tidak melebihi batas container
+    if (newW > widget.boundaryWidth) newW = widget.boundaryWidth;
+    if (newH > widget.boundaryHeight) newH = widget.boundaryHeight;
+
+    // 2. Hitung Batas Maksimum Posisi X dan Y
+    // (Agar tidak keluar dari kanan atau bawah)
+    double maxX = widget.boundaryWidth - newW;
+    double maxY = widget.boundaryHeight - newH;
+
+    // PROTEKSI MINUS: clamp(min, max)
+    // 0.0 artinya tidak boleh minus (kiri/atas)
+    // maxX/maxY artinya tidak boleh lewat batas (kanan/bawah)
+    double finalX = newPos.dx.clamp(0.0, maxX > 0 ? maxX : 0.0);
+    double finalY = newPos.dy.clamp(0.0, maxY > 0 ? maxY : 0.0);
+
+    Offset constrainedPos = Offset(finalX, finalY);
+
     setState(() {
       w = newW;
       h = newH;
-      pos = newPos;
-      // PENTING: Update aspect ratio agar handler sudut mengikuti bentuk baru
+      pos = constrainedPos; // Gunakan posisi yang sudah diamankan
+
       if (h > 0) aspectRatio = w / h;
     });
-    widget.onResize(w, h, pos);
+
+    widget.onResize(w, h, constrainedPos);
   }
 
   @override

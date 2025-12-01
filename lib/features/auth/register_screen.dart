@@ -171,7 +171,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                     titleText: Text(
                         loc?.registerFailedTitle ?? "",
                         textAlign: TextAlign.center,
-                        style : AppFont.getFont(scale: AppFontTypeScale.titleLarge)
+                        style : AppFont.getFont(scale: AppFontTypeScale.titleLarge),
                     ),
                     subtitleText: Text(
                         loc?.registerFailedDesc ?? "",

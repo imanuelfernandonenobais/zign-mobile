@@ -45,11 +45,13 @@ void showPermissionRejectedSheet(BuildContext context){
       icon : getAssets(Assets.icons.icFile).toSvgPicture(width : 120 , height : 120),
       titleText: Text(
           loc?.storageDeniedTitle ?? "",
-          style : AppFont.getFont(scale: AppFontTypeScale.titleLarge)
+          style : AppFont.getFont(scale: AppFontTypeScale.titleLarge),
+        textAlign: TextAlign.center,
       ),
       subtitleText: Text(
           loc?.storageDeniedDesc ?? "",
-          style : AppFont.getFont(scale: AppFontTypeScale.bodyDefault)
+          style : AppFont.getFont(scale: AppFontTypeScale.bodyDefault),
+        textAlign: TextAlign.center,
       ),
       primaryButton: CustomButton(
           onPressed: () async {

@@ -165,11 +165,13 @@ class _HomeScreenState extends State<HomeScreen> {
           icon: getAssets(Assets.icons.icSuccess).toSvgPicture(width : 120 , height : 120),
           titleText: Text(
               loc?.signDocumentSuccessTitle ?? "",
-              style : AppFont.getFont(scale: AppFontTypeScale.titleLarge)
+              style : AppFont.getFont(scale: AppFontTypeScale.titleLarge),
+            textAlign: TextAlign.center,
           ),
           subtitleText: Text(
               loc?.signDocumentSuccessDesc ?? "",
-              style : AppFont.getFont(scale: AppFontTypeScale.bodyDefault)
+              style : AppFont.getFont(scale: AppFontTypeScale.bodyDefault),
+            textAlign: TextAlign.center,
           ),
           primaryButton: CustomButton(
               onPressed: (){

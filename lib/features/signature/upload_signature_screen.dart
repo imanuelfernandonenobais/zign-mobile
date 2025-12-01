@@ -56,10 +56,12 @@ class _UploadSignatureScreenState extends State<UploadSignatureScreen> {
               titleText: Text(
                 loc?.uploadSignLoadingTitle ?? "",
                 style: AppFont.getFont(scale: AppFontTypeScale.titleLarge),
+                textAlign: TextAlign.center,
               ),
               subtitleText: Text(
                 loc?.uploadSignLoadingDesc ?? "",
                 style: AppFont.getFont(scale: AppFontTypeScale.bodyDefault),
+                textAlign: TextAlign.center,
               ),
             );
           } else if (state.loading.status == ProcessingStatus.success) {
@@ -72,10 +74,12 @@ class _UploadSignatureScreenState extends State<UploadSignatureScreen> {
               titleText: Text(
                 loc?.uploadSignTitle ?? "",
                 style: AppFont.getFont(scale: AppFontTypeScale.titleLarge),
+                textAlign: TextAlign.center,
               ),
               subtitleText: Text(
                 loc?.uploadSignDesc ?? "",
                 style: AppFont.getFont(scale: AppFontTypeScale.bodyDefault),
+                textAlign: TextAlign.center,
               ),
               primaryButton: CustomButton(
                 onPressed: () {
@@ -103,10 +107,12 @@ class _UploadSignatureScreenState extends State<UploadSignatureScreen> {
               titleText: Text(
                 loc?.uploadSignFailedTitle ?? "",
                 style: AppFont.getFont(scale: AppFontTypeScale.titleLarge),
+                textAlign: TextAlign.center,
               ),
               subtitleText: Text(
                 loc?.uploadSignFailedDesc ?? "",
                 style: AppFont.getFont(scale: AppFontTypeScale.bodyDefault),
+                textAlign: TextAlign.center,
               ),
               primaryButton: CustomButton(
                 onPressed: (){

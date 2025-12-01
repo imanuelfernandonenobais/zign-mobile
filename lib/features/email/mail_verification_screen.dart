@@ -94,11 +94,13 @@ class _MailVerificationScreenState extends State<MailVerificationScreen> {
               icon : getAssets(Assets.icons.icFailed).toSvgPicture(width : 120 , height : 120),
               titleText: Text(
                 loc?.otpFailedTitle ?? "",
-                style : AppFont.getFont(scale: AppFontTypeScale.titleLarge)
+                style : AppFont.getFont(scale: AppFontTypeScale.titleLarge),
+                textAlign: TextAlign.center,
               ),
               subtitleText: Text(
                 loc?.otpFailedDesc ?? "",
-                style : AppFont.getFont(scale: AppFontTypeScale.bodyDefault)
+                style : AppFont.getFont(scale: AppFontTypeScale.bodyDefault),
+                textAlign: TextAlign.center,
               ),
               primaryButton: CustomButton(
                 onPressed: (){

@@ -55,6 +55,8 @@ class _SignDocumentScreenState extends State<SignDocumentScreen> {
   double _signatureWidth = 75;
   double _signatureHeight = 65;
 
+  double _pdfWidgetWidth = 0;
+  double _pdfWidgetHeight = 0;
   
   double _signatureOriginalWidth = 1;
   double _signatureOriginalHeight = 1;
@@ -221,6 +223,50 @@ class _SignDocumentScreenState extends State<SignDocumentScreen> {
                               ),
                             );
                           }
+                          return LayoutBuilder(
+                              builder: (context, constraints) {
+                                // Simpan lebar asli widget PDF ke variabel global/state
+                                // Ini PENTING karena constraints.maxWidth < MediaQuery.of(context).size.width
+                                _pdfWidgetWidth = constraints.maxWidth;
+                                _pdfWidgetHeight = constraints.maxHeight; // Simpan juga tingginya jika perlu
+
+                                return Stack(
+                                  children: [
+                                    SfPdfViewer.file(
+                                      snapshot.data!,
+                                      controller: _pdfViewerController,
+                                      enableDoubleTapZooming: true,
+                                      canShowScrollHead: true,
+                                      canShowScrollStatus: true,
+                                      onDocumentLoaded: (PdfDocumentLoadedDetails details) {
+                                        _loadedDocument = details.document;
+                                        _pageSize = details.document.pages[0].size;
+                                      },
+                                    ),
+                                    if(widget.signInitData.isSigned == false && _selectedSignature != null)
+                                      SignatureOverlay(
+                                        image: _selectedSignature!,
+                                        position: _signaturePosition,
+                                        width: _signatureWidth,
+                                        height: _signatureHeight,
+                                        boundaryWidth: _pdfWidgetWidth ?? MediaQuery.of(context).size.width,
+                                        boundaryHeight: _pdfWidgetHeight ?? MediaQuery.of(context).size.height,
+                                        originalWidth: _signatureOriginalWidth,
+                                        onMove: (p) {
+                                          setState(() => _signaturePosition = p);
+                                        },
+                                        onResize: (newW, newH, newPos) {
+                                          setState(() {
+                                            _signatureWidth = newW;
+                                            _signatureHeight = newH;
+                                            _signaturePosition = newPos;
+                                          });
+                                        },
+                                      ),
+                                  ],
+                                );
+                              }
+                          );
                           return Stack(
                             children: [
                               SfPdfViewer.file(
@@ -234,24 +280,6 @@ class _SignDocumentScreenState extends State<SignDocumentScreen> {
                                   _pageSize = details.document.pages[0].size;
                                 },
                               ),
-                              if(widget.signInitData.isSigned == false && _selectedSignature != null)
-                                SignatureOverlay(
-                                  image: _selectedSignature!,
-                                  position: _signaturePosition,
-                                  width: _signatureWidth,
-                                  height: _signatureHeight,
-                                  originalWidth: _signatureOriginalWidth,
-                                  onMove: (p) {
-                                    setState(() => _signaturePosition = p);
-                                  },
-                                  onResize: (newW, newH, newPos) {
-                                    setState(() {
-                                      _signatureWidth = newW;
-                                      _signatureHeight = newH;
-                                      _signaturePosition = newPos;
-                                    });
-                                  },
-                                ),
                             ],
                           );
                         },
@@ -339,31 +367,30 @@ class _SignDocumentScreenState extends State<SignDocumentScreen> {
     );
   }
   void _applyDigitalSignature(BuildContext context) {
-    // 1. Validasi Data
-    if (_loadedDocument == null || _pageSize == null || _selectedSignature == null) {
-      debugPrint("Data dokumen atau signature belum siap");
+    // 1. Validasi
+    // Pastikan _pdfWidgetWidth sudah terisi dari LayoutBuilder
+    if (_loadedDocument == null || _pageSize == null || _selectedSignature == null || _pdfWidgetWidth == null) {
+      debugPrint("Data belum siap. Pastikan LayoutBuilder sudah berjalan.");
       return;
     }
 
     // ============================================================
-    // KONFIGURASI PENTING
+    // SETTING
     // ============================================================
-    // Syncfusion biasanya memiliki gap default sekitar 8 logical pixel antar halaman
+    // Harus sama dengan properti 'pageSpacing' di widget SfPdfViewer (Default 8.0)
     const double kPdfPageSpacing = 8.0;
-
-    // Apakah backend butuh Y dari bawah (Standard PDF)? Set true.
-    // Jika backend butuh Y dari atas (seperti koordinat layar/CSS)? Set false.
+    // True jika backend butuh koordinat Y dari Bawah (Standard PDF)
     const bool calculateYFromBottom = true;
 
     // ============================================================
-    // A. HITUNG UKURAN & POSISI SIGNATURE DI LAYAR (PIXEL)
+    // A. HITUNG UKURAN GAMBAR SIGNATURE (PIXEL)
     // ============================================================
     final double boxW = _signatureWidth;
     final double boxH = _signatureHeight;
     final double imgW = _signatureOriginalWidth;
     final double imgH = _signatureOriginalHeight;
 
-    // Hitung aspect ratio agar "Contain" di dalam kotak
+    // Logika BoxFit.contain
     final double scaleX = boxW / imgW;
     final double scaleY = boxH / imgH;
     final double scale = (scaleX < scaleY) ? scaleX : scaleY;
@@ -371,57 +398,57 @@ class _SignDocumentScreenState extends State<SignDocumentScreen> {
     final double actualImgW = imgW * scale;
     final double actualImgH = imgH * scale;
 
-    // Offset centering gambar di dalam kotak pink
+    // Offset centering gambar dalam kotak pink
     final double offsetX = (boxW - actualImgW) / 2;
     final double offsetY = (boxH - actualImgH) / 2;
 
     // ============================================================
-    // B. HITUNG DIMENSI HALAMAN PDF SAAT DI-RENDER (PIXEL)
+    // B. HITUNG UKURAN HALAMAN & GAP (PIXEL)
     // ============================================================
     final double zoomLevel = _pdfViewerController.zoomLevel;
-    final double screenWidth = MediaQuery.of(context).size.width;
 
-    // Lebar Halaman (Rendered)
-    final double renderedPageWidth = screenWidth * zoomLevel;
+    // GUNAKAN LEBAR DARI LAYOUT BUILDER (Bukan Screen Width!)
+    final double viewerWidth = _pdfWidgetWidth!;
 
-    // Ambil Ukuran Asli PDF (Points)
+    // Ukuran Asli PDF (Points) - Dari Metadata PDF
     final double pdfOriginalWidth = _pageSize!.width;
     final double pdfOriginalHeight = _pageSize!.height;
-
-    // Hitung Tinggi Halaman (Rendered) berdasarkan rasio asli
     final double pdfAspectRatio = pdfOriginalWidth / pdfOriginalHeight;
+
+    // Lebar & Tinggi Halaman saat dirender di HP
+    // Asumsi: SfPdfViewer merender "Fit Width" secara default
+    final double renderedPageWidth = viewerWidth * zoomLevel;
     final double renderedPageHeight = renderedPageWidth / pdfAspectRatio;
 
-    // Hitung Gap/Spasi antar halaman yang ikut terkena zoom
+    // GAP/SPASI ANTAR HALAMAN (Ini biang keroknya!)
+    // Gap ini ikut membesar saat di-zoom
     final double renderedPageGap = kPdfPageSpacing * zoomLevel;
 
-    // Tinggi total satu blok halaman (Halaman + Gap bawahnya)
+    // Tinggi total 1 blok (Kertas Putih + Spasi Abu-abu di bawahnya)
     final double renderedPageTotalBlock = renderedPageHeight + renderedPageGap;
 
     // ============================================================
-    // C. HITUNG POSISI ABSOLUT & TENTUKAN HALAMAN
+    // C. POSISI ABSOLUT & DETEKSI HALAMAN
     // ============================================================
     final double scrollY = _pdfViewerController.scrollOffset.dy;
     final double scrollX = _pdfViewerController.scrollOffset.dx;
 
-    // Posisi Y absolut pixel dari ujung paling atas scroll view
-    // Ditambah offsetY (karena gambar mungkin di tengah kotak pink)
+    // Posisi Y Mutlak (Scroll + Posisi Widget + Offset Gambar)
     final double absoluteY = scrollY + _signaturePosition.dy + offsetY;
-
-    // Posisi X absolut pixel
     final double absoluteX = scrollX + _signaturePosition.dx + offsetX;
 
-    // Tentukan Index Halaman
-    // Kita bagi total Y dengan (Tinggi Halaman + Gap)
+    // Tentukan Index Halaman (0, 1, 2...)
+    // Rumus: Total Y dibagi (Tinggi Halaman + Gap)
     final int pageIndex = (absoluteY / renderedPageTotalBlock).floor();
 
-    // Hitung Y relative di dalam halaman tersebut (Pixel, dari ATAS halaman)
-    // Rumus: Total Y - (Jumlah Halaman Sebelumnya * Tinggi Blok per halaman)
+    // Hitung Y Relatif di dalam halaman tersebut (Pixel)
+    // Rumus: Y Mutlak - (Jumlah halaman * Tinggi Blok)
     double yInPagePixel = absoluteY - (pageIndex * renderedPageTotalBlock);
 
-    // PROTEKSI: Jika user menaruh ttd tepat di celah abu-abu (Gap)
-    // Kita paksa masuk ke batas bawah halaman
+    // PROTEKSI GAP:
+    // Jika user menaruh TTD di area abu-abu (gap), paksa naik ke batas bawah kertas
     if (yInPagePixel > renderedPageHeight) {
+      debugPrint("Warning: Signature di area gap. Dipaksa ke batas bawah.");
       yInPagePixel = renderedPageHeight - actualImgH;
     }
     if (yInPagePixel < 0) yInPagePixel = 0;
@@ -429,7 +456,7 @@ class _SignDocumentScreenState extends State<SignDocumentScreen> {
     // ============================================================
     // D. KONVERSI KE PDF POINTS (MURNI)
     // ============================================================
-    // Scale Factor: 1 Pixel Layar = Berapa Point PDF?
+    // Scale Factor: Konversi dari Pixel Layar ke Point PDF
     final double scaleFactorW = pdfOriginalWidth / renderedPageWidth;
     final double scaleFactorH = pdfOriginalHeight / renderedPageHeight;
 
@@ -437,40 +464,38 @@ class _SignDocumentScreenState extends State<SignDocumentScreen> {
     final double wPoint = actualImgW * scaleFactorW;
     final double hPoint = actualImgH * scaleFactorH;
 
-    // Y Point (Dari Atas/Top-Left)
+    // Y Point (Default: Dari Atas / Top-Left)
     double yPoint = yInPagePixel * scaleFactorH;
 
     // ============================================================
-    // E. FLIP Y COORDINATE (JIKA DIPERLUKAN)
+    // E. FLIP Y (JIKA DIPERLUKAN BACKEND)
     // ============================================================
-    // PDF standard (iText, PDFLib, Dart PDF) titik 0,0 ada di kiri BAWAH.
-    // Sedangkan Layar HP titik 0,0 ada di kiri ATAS.
-    // Jadi kita harus membalik Y nya.
 
     if (calculateYFromBottom) {
-      // Rumus: Tinggi Halaman - Posisi Y dari Atas - Tinggi Tanda Tangan
+      // Koordinat (0,0) PDF ada di Kiri Bawah.
+      // Rumus: Tinggi Asli PDF - Posisi Y - Tinggi Gambar
       yPoint = pdfOriginalHeight - yPoint - hPoint;
     }
 
-    debugPrint("=== HASIL KALKULASI PRESISI ===");
+    // Debugging Log
+    debugPrint("------------------------------------------");
     debugPrint("Page Index      : ${pageIndex + 1}");
-    debugPrint("Zoom Level      : $zoomLevel");
-    debugPrint("Rendered Gap    : $renderedPageGap px");
-    debugPrint("--- Koordinat PDF Points ---");
-    debugPrint("X Point         : ${xPoint.toStringAsFixed(2)}");
-    debugPrint("Y Point         : ${yPoint.toStringAsFixed(2)} (${calculateYFromBottom ? 'From Bottom' : 'From Top'})");
-    debugPrint("W Point         : ${wPoint.toStringAsFixed(2)}");
-    debugPrint("H Point         : ${hPoint.toStringAsFixed(2)}");
+    debugPrint("Viewer Width    : $viewerWidth (Screen: ${MediaQuery.of(context).size.width})");
+    debugPrint("Gap per Page    : $renderedPageGap px");
+    debugPrint("Y in Page (Px)  : $yInPagePixel / $renderedPageHeight");
+    debugPrint("--- FINAL PDF POINTS ---");
+    debugPrint("X: ${xPoint.toStringAsFixed(2)}, Y: ${yPoint.toStringAsFixed(2)}");
+    debugPrint("W: ${wPoint.toStringAsFixed(2)}, H: ${hPoint.toStringAsFixed(2)}");
+    debugPrint("------------------------------------------");
 
-    // Kirim data ini ke Bloc
     context.read<DocumentBloc>().add(SignDocumentEvent(
-        documentId: widget.signInitData.documentId,
-        signId: _selectedSignatureId ?? "",
-        page: pageIndex + 1,
-        coordinateX: xPoint,
-        coordinateY: yPoint,
-        signWidth: wPoint,
-        signHeight: hPoint,
+      documentId: widget.signInitData.documentId,
+      signId: _selectedSignatureId ?? "",
+      page: pageIndex + 1,
+      coordinateX: xPoint,
+      coordinateY: yPoint,
+      signWidth: wPoint,
+      signHeight: hPoint,
     ));
   }
 }

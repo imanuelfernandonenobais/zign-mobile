@@ -47,11 +47,13 @@ class _UploadDocumentScreenState extends State<UploadDocumentScreen> {
               icon : getAssets(Assets.icons.icHourglass).toSvgPicture(width : 120 , height : 120),
               titleText: Text(
                 loc?.uploadDocLoadingTitle ?? "",
-                style : AppFont.getFont(scale: AppFontTypeScale.titleLarge)
+                style : AppFont.getFont(scale: AppFontTypeScale.titleLarge),
+                textAlign: TextAlign.center,
               ),
               subtitleText: Text(
                 loc?.uploadDocLoadingDesc ?? "",
-                style : AppFont.getFont(scale: AppFontTypeScale.bodyDefault)
+                style : AppFont.getFont(scale: AppFontTypeScale.bodyDefault),
+                textAlign: TextAlign.center,
               )
             );
           } else if(state.loading.status == ProcessingStatus.success){
@@ -62,11 +64,13 @@ class _UploadDocumentScreenState extends State<UploadDocumentScreen> {
               icon: getAssets(Assets.icons.icSign).toSvgPicture(width : 120 , height : 120),
               titleText: Text(
                 loc?.uploadDocSignTitle ?? "",
-                style : AppFont.getFont(scale: AppFontTypeScale.titleLarge)
+                style : AppFont.getFont(scale: AppFontTypeScale.titleLarge),
+                textAlign: TextAlign.center,
               ),
               subtitleText: Text(
                 loc?.uploadDocSignDesc ?? "",
-                style : AppFont.getFont(scale: AppFontTypeScale.bodyDefault)
+                style : AppFont.getFont(scale: AppFontTypeScale.bodyDefault),
+                textAlign: TextAlign.center,
               ),
               primaryButton: CustomButton(
                 onPressed: (){
@@ -92,11 +96,13 @@ class _UploadDocumentScreenState extends State<UploadDocumentScreen> {
               icon : getAssets(Assets.icons.icFailed).toSvgPicture(width : 120 , height : 120),
               titleText: Text(
                 loc?.uploadDocFailedTitle ?? "",
-                style : AppFont.getFont(scale: AppFontTypeScale.titleLarge)
+                style : AppFont.getFont(scale: AppFontTypeScale.titleLarge),
+                textAlign: TextAlign.center,
               ),
               subtitleText: Text(
                 loc?.uploadDocFailedDesc ?? "",
-                style : AppFont.getFont(scale: AppFontTypeScale.bodyDefault)
+                style : AppFont.getFont(scale: AppFontTypeScale.bodyDefault),
+                textAlign: TextAlign.center,
               )
             );
           }
