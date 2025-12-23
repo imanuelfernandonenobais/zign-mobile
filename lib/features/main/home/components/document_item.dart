@@ -38,10 +38,6 @@ class _DocumentItemState extends State<DocumentItem> {
   double _downloadProgress = 0.0;
   final Dio _dio = Dio();
 
-  // --- LOGIC DOWNLOAD ---
-  // Pastikan import ini ada
-// import 'package:dio/dio.dart';
-
   Future<void> _startDownload() async {
     // 1. Cek Permission (Sama seperti sebelumnya)
     if (widget.onRequestPermission != null) {

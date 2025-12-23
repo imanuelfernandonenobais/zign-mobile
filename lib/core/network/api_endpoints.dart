@@ -8,7 +8,8 @@ enum ApiEndpoints {
   documentList,
   signatureList,
   signatureUpload,
-  signDocument
+  signDocument,
+  userProfile
 }
 
 class ApiEndpoint {
@@ -35,6 +36,8 @@ class ApiEndpoint {
         return '$baseUrl/sign/upload';
       case ApiEndpoints.signDocument:
         return '$baseUrl/document/sign';
+      case ApiEndpoints.userProfile:
+        return '$baseUrl/user/profile';
     }
   }
 
@@ -45,7 +48,8 @@ class ApiEndpoint {
         path.contains(ApiEndpoint.getApiEndpoint(ApiEndpoints.documentUpload)) || 
         path.contains(ApiEndpoint.getApiEndpoint(ApiEndpoints.signatureList)) || 
         path.contains(ApiEndpoint.getApiEndpoint(ApiEndpoints.signatureUpload)) ||
-        path.contains(ApiEndpoint.getApiEndpoint(ApiEndpoints.signDocument))) {
+        path.contains(ApiEndpoint.getApiEndpoint(ApiEndpoints.signDocument)) ||
+        path.contains(ApiEndpoint.getApiEndpoint(ApiEndpoints.userProfile))) {
       return true;
     } else {
       return false;

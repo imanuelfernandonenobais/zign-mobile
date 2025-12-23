@@ -12,7 +12,7 @@ BaseModel<T> _$BaseModelFromJson<T>(
 ) =>
     BaseModel<T>(
       data: _$nullableGenericFromJson(json['data'], fromJsonT),
-      success: json['success'] as bool?,
+      success: _readSuccess(json, 'success') as bool?,
       message: json['message'] as String?,
       responseCode: (json['responseCode'] as num?)?.toInt(),
       error: json['error'] == null ? null : ErrorCode.fromJson(json['error']),

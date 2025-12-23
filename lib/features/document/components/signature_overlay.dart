@@ -175,133 +175,133 @@ class _SignatureOverlayState extends State<SignatureOverlay> {
 
             // --- HANDLER SUDUT (Proposional) ---
 
-            // 2. TOP-LEFT
-            Positioned(
-              top: offset,
-              left: offset,
-              child: _buildCornerHandle(
-                cursor: SystemMouseCursors.resizeUpLeft,
-                onDrag: (delta) {
-                  double changeW = -delta.dx;
-                  double targetW = _clampWidth(w + changeW);
-                  double newH = targetW / aspectRatio;
-                  double shiftX = targetW - w;
-                  double shiftY = newH - h;
-                  _updateGeometry(targetW, newH, pos - Offset(shiftX, shiftY));
-                },
-              ),
-            ),
-
-            // 3. TOP-RIGHT
-            Positioned(
-              top: offset,
-              right: offset,
-              child: _buildCornerHandle(
-                cursor: SystemMouseCursors.resizeUpRight,
-                onDrag: (delta) {
-                  double changeW = delta.dx;
-                  double targetW = _clampWidth(w + changeW);
-                  double newH = targetW / aspectRatio;
-                  double shiftY = newH - h;
-                  _updateGeometry(targetW, newH, pos - Offset(0, shiftY));
-                },
-              ),
-            ),
-
-            // 4. BOTTOM-LEFT
-            Positioned(
-              bottom: offset,
-              left: offset,
-              child: _buildCornerHandle(
-                cursor: SystemMouseCursors.resizeDownLeft,
-                onDrag: (delta) {
-                  double changeW = -delta.dx;
-                  double targetW = _clampWidth(w + changeW);
-                  double newH = targetW / aspectRatio;
-                  double shiftX = targetW - w;
-                  _updateGeometry(targetW, newH, pos - Offset(shiftX, 0));
-                },
-              ),
-            ),
-
-            // 5. BOTTOM-RIGHT
-            Positioned(
-              bottom: offset,
-              right: offset,
-              child: _buildCornerHandle(
-                cursor: SystemMouseCursors.resizeDownRight,
-                onDrag: (delta) {
-                  double changeW = delta.dx;
-                  double targetW = _clampWidth(w + changeW);
-                  double newH = targetW / aspectRatio;
-                  _updateGeometry(targetW, newH, pos);
-                },
-              ),
-            ),
-
-            // --- HANDLER TENGAH (Independen / Stretch) ---
-
-            // 6. TOP-CENTER (Ubah Height & Y)
-            Positioned(
-              top: offset,
-              left: (w / 2) + offset, // Tengah Horizontal
-              child: _buildCornerHandle(
-                cursor: SystemMouseCursors.resizeUp,
-                onDrag: (delta) {
-                  double changeH = -delta.dy;
-                  double targetH = _clampHeight(h + changeH);
-                  double shiftY = targetH - h;
-                  // Lebar (w) tetap, X tetap. Hanya H dan Y berubah.
-                  _updateGeometry(w, targetH, pos - Offset(0, shiftY));
-                },
-              ),
-            ),
-
-            // 7. BOTTOM-CENTER (Ubah Height saja)
-            Positioned(
-              bottom: offset,
-              left: (w / 2) + offset, // Tengah Horizontal
-              child: _buildCornerHandle(
-                cursor: SystemMouseCursors.resizeDown,
-                onDrag: (delta) {
-                  double changeH = delta.dy;
-                  double targetH = _clampHeight(h + changeH);
-                  // Lebar (w) tetap, Posisi (pos) tetap. Hanya H berubah.
-                  _updateGeometry(w, targetH, pos);
-                },
-              ),
-            ),
-
-            // 8. LEFT-CENTER (Ubah Width & X)
-            Positioned(
-              top: (h / 2) + offset, // Tengah Vertikal
-              left: offset,
-              child: _buildCornerHandle(
-                cursor: SystemMouseCursors.resizeLeft,
-                onDrag: (delta) {
-                  double changeW = -delta.dx;
-                  double targetW = _clampWidth(w + changeW);
-                  double shiftX = targetW - w;
-                  // Tinggi (h) tetap, Y tetap. Hanya W dan X berubah.
-                  _updateGeometry(targetW, h, pos - Offset(shiftX, 0));
-                },
-              ),
-            ),
-
-            // 9. RIGHT-CENTER (Ubah Width saja)
-            Positioned(
-              top: (h / 2) + offset, // Tengah Vertikal
-              right: offset,
-              child: _buildCornerHandle(
-                cursor: SystemMouseCursors.resizeRight,
-                onDrag: (delta) {
-                  double changeW = delta.dx;
-                  double targetW = _clampWidth(w + changeW);
-                  // Tinggi (h) tetap, Posisi (pos) tetap. Hanya W berubah.
-                  _updateGeometry(targetW, h, pos);
-                },
-              ),
-            ),
+            // // 2. TOP-LEFT
+            // Positioned(
+            //   top: offset,
+            //   left: offset,
+            //   child: _buildCornerHandle(
+            //     cursor: SystemMouseCursors.resizeUpLeft,
+            //     onDrag: (delta) {
+            //       double changeW = -delta.dx;
+            //       double targetW = _clampWidth(w + changeW);
+            //       double newH = targetW / aspectRatio;
+            //       double shiftX = targetW - w;
+            //       double shiftY = newH - h;
+            //       _updateGeometry(targetW, newH, pos - Offset(shiftX, shiftY));
+            //     },
+            //   ),
+            // ),
+            //
+            // // 3. TOP-RIGHT
+            // Positioned(
+            //   top: offset,
+            //   right: offset,
+            //   child: _buildCornerHandle(
+            //     cursor: SystemMouseCursors.resizeUpRight,
+            //     onDrag: (delta) {
+            //       double changeW = delta.dx;
+            //       double targetW = _clampWidth(w + changeW);
+            //       double newH = targetW / aspectRatio;
+            //       double shiftY = newH - h;
+            //       _updateGeometry(targetW, newH, pos - Offset(0, shiftY));
+            //     },
+            //   ),
+            // ),
+            //
+            // // 4. BOTTOM-LEFT
+            // Positioned(
+            //   bottom: offset,
+            //   left: offset,
+            //   child: _buildCornerHandle(
+            //     cursor: SystemMouseCursors.resizeDownLeft,
+            //     onDrag: (delta) {
+            //       double changeW = -delta.dx;
+            //       double targetW = _clampWidth(w + changeW);
+            //       double newH = targetW / aspectRatio;
+            //       double shiftX = targetW - w;
+            //       _updateGeometry(targetW, newH, pos - Offset(shiftX, 0));
+            //     },
+            //   ),
+            // ),
+            //
+            // // 5. BOTTOM-RIGHT
+            // Positioned(
+            //   bottom: offset,
+            //   right: offset,
+            //   child: _buildCornerHandle(
+            //     cursor: SystemMouseCursors.resizeDownRight,
+            //     onDrag: (delta) {
+            //       double changeW = delta.dx;
+            //       double targetW = _clampWidth(w + changeW);
+            //       double newH = targetW / aspectRatio;
+            //       _updateGeometry(targetW, newH, pos);
+            //     },
+            //   ),
+            // ),
+            //
+            // // --- HANDLER TENGAH (Independen / Stretch) ---
+            //
+            // // 6. TOP-CENTER (Ubah Height & Y)
+            // Positioned(
+            //   top: offset,
+            //   left: (w / 2) + offset, // Tengah Horizontal
+            //   child: _buildCornerHandle(
+            //     cursor: SystemMouseCursors.resizeUp,
+            //     onDrag: (delta) {
+            //       double changeH = -delta.dy;
+            //       double targetH = _clampHeight(h + changeH);
+            //       double shiftY = targetH - h;
+            //       // Lebar (w) tetap, X tetap. Hanya H dan Y berubah.
+            //       _updateGeometry(w, targetH, pos - Offset(0, shiftY));
+            //     },
+            //   ),
+            // ),
+            //
+            // // 7. BOTTOM-CENTER (Ubah Height saja)
+            // Positioned(
+            //   bottom: offset,
+            //   left: (w / 2) + offset, // Tengah Horizontal
+            //   child: _buildCornerHandle(
+            //     cursor: SystemMouseCursors.resizeDown,
+            //     onDrag: (delta) {
+            //       double changeH = delta.dy;
+            //       double targetH = _clampHeight(h + changeH);
+            //       // Lebar (w) tetap, Posisi (pos) tetap. Hanya H berubah.
+            //       _updateGeometry(w, targetH, pos);
+            //     },
+            //   ),
+            // ),
+            //
+            // // 8. LEFT-CENTER (Ubah Width & X)
+            // Positioned(
+            //   top: (h / 2) + offset, // Tengah Vertikal
+            //   left: offset,
+            //   child: _buildCornerHandle(
+            //     cursor: SystemMouseCursors.resizeLeft,
+            //     onDrag: (delta) {
+            //       double changeW = -delta.dx;
+            //       double targetW = _clampWidth(w + changeW);
+            //       double shiftX = targetW - w;
+            //       // Tinggi (h) tetap, Y tetap. Hanya W dan X berubah.
+            //       _updateGeometry(targetW, h, pos - Offset(shiftX, 0));
+            //     },
+            //   ),
+            // ),
+            //
+            // // 9. RIGHT-CENTER (Ubah Width saja)
+            // Positioned(
+            //   top: (h / 2) + offset, // Tengah Vertikal
+            //   right: offset,
+            //   child: _buildCornerHandle(
+            //     cursor: SystemMouseCursors.resizeRight,
+            //     onDrag: (delta) {
+            //       double changeW = delta.dx;
+            //       double targetW = _clampWidth(w + changeW);
+            //       // Tinggi (h) tetap, Posisi (pos) tetap. Hanya W berubah.
+            //       _updateGeometry(targetW, h, pos);
+            //     },
+            //   ),
+            // ),
           ],
         ),
       ),

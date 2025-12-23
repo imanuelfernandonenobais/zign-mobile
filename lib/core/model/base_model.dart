@@ -3,10 +3,15 @@ import 'error_code.dart'; // Pastikan import ini ada
 
 part 'base_model.g.dart'; // Sesuaikan nama file ini
 
+Object? _readSuccess(Map json, String key) {
+  return json['success'] ?? json['is_success'];
+}
+
 // 1. CLASS UTAMA (WRAPPER)
 @JsonSerializable(genericArgumentFactories: true)
 class BaseModel<T> {
   final T? data; // Data bisa berupa Object biasa atau BasePaginateData
+  @JsonKey(readValue: _readSuccess)
   final bool? success;
   final String? message;
   int? responseCode;
