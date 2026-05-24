@@ -1,7 +1,7 @@
 class AppConstants {
   static const String ACCESS_TOKEN = "ACCESS_TOKEN";
   static const String IS_LOGGED_IN = "IS_LOGGED_IN";
-  static const String BASE_URL = "https://api.titikkoma.space";
+  static const String BASE_URL = "https://api-zign.andrianrf.me";
   static const String newFile = "newFile";
   static const String singingStatus = "singingStatus";
   // Camera Utilities
