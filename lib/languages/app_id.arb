@@ -112,5 +112,6 @@
   "cameraDeniedTitle": "Oops, akses kamera ditolak",
   "cameraDeniedDesc": "Silakan aktifkan akses kamera di pengaturan kamu untuk menyelesaikan verifikasi",
   "openSettings" : "Buka Pengaturan",
-  "clearText" : "Bersihkan"
+  "clearText" : "Bersihkan",
+  "qrCodeInvalid" : "Kode QR tidak valid"
 }

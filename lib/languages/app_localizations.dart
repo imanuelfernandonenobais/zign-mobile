@@ -772,6 +772,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Clear'**
   String get clearText;
+
+  /// No description provided for @qrCodeInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'QR code invalid'**
+  String get qrCodeInvalid;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

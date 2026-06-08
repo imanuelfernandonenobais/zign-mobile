@@ -49,5 +49,17 @@
 	<string>Aplikasi membutuhkan akses lokasi untuk verifikasi wajah.</string>
 	<key>UIApplicationSupportsIndirectInputEvents</key>
 	<true/>
+	<!-- URL Schemes for deep linking -->
+	<key>CFBundleURLTypes</key>
+	<array>
+		<dict>
+			<key>CFBundleURLSchemes</key>
+			<array>
+				<string>zign</string>
+			</array>
+			<key>CFBundleURLName</key>
+			<string>Zign App</string>
+		</dict>
+	</array>
 </dict>
 </plist>

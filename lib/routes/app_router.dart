@@ -10,6 +10,8 @@ import 'package:zign/features/main/main_screen.dart';
 import 'package:zign/features/main/signature/choose_signature_screen.dart';
 import 'package:zign/features/signature/upload_signature_screen.dart';
 import 'package:zign/features/splash/splash_screen.dart';
+import 'package:zign/features/mobile_verify/mobile_verify_screen.dart';
+import 'package:zign/features/qr_scanner/qr_scanner_screen.dart';
 
 class AppRouter {
   static final GoRouter router = GoRouter(
@@ -72,17 +74,31 @@ class AppRouter {
           return ChooseSignatureScreen();
         }
       ),
-      GoRoute(
-        name : 'mainScreen',
-        path : '/mainScreen',
-        builder : (context , state) {
-          if(state.extra != null) {
-            return MainScreen(isKycCompleted: state.extra as bool,);
-          } else {
-            return MainScreen();
-          }
-        }
-      )
-    ],
-  );
-}
+       GoRoute(
+         name : 'mainScreen',
+         path : '/mainScreen',
+         builder : (context , state) {
+           if(state.extra != null) {
+             return MainScreen(isKycCompleted: state.extra as bool,);
+           } else {
+             return MainScreen();
+           }
+         }
+       ),
+       GoRoute(
+         name: 'mobileVerify',
+         path: '/mobileVerify',
+         builder: (context, state) {
+           final extra = state.extra as Map<String, dynamic>?;
+           final userId = extra?['userId'] as String? ?? 'unknown';
+           return MobileVerifyScreen(userId: userId);
+         }
+       ),
+       GoRoute(
+         name: 'qrScanner',
+         path: '/qrScanner',
+         builder: (context, state) => const QrScannerScreen(),
+       ),
+     ],
+   );
+ }

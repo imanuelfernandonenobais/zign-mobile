@@ -1,5 +1,6 @@
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
 import 'package:zign/common/utils/assets_id.dart';
 import 'package:zign/core/constants/app_colors.dart';
 import 'package:zign/features/main/signature/signature_screen.dart';
@@ -49,6 +50,10 @@ class _MainScreenState extends State<MainScreen> {
         automaticallyImplyLeading: false,
         centerTitle: false,
         actions: [
+          IconButton(
+            icon: const Icon(Icons.qr_code_scanner, color: Colors.black87),
+            onPressed: () => context.pushNamed('qrScanner'),
+          ),
           IconButton(
             icon: const Icon(Icons.notifications_none_outlined,
                 color: Colors.black87),

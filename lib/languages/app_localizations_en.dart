@@ -346,4 +346,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get clearText => 'Clear';
+
+  @override
+  String get qrCodeInvalid => 'QR code invalid';
 }

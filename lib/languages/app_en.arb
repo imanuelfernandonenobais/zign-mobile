@@ -112,5 +112,6 @@
   "cameraDeniedTitle" : "Oops, no camera access",
   "cameraDeniedDesc" : "Please enable your camera access in your settings to finish verification",
   "openSettings" : "Open Settings",
-  "clearText" : "Clear"
+  "clearText" : "Clear",
+  "qrCodeInvalid" : "QR code invalid"
 }

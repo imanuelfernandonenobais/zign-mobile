@@ -346,4 +346,7 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get clearText => 'Bersihkan';
+
+  @override
+  String get qrCodeInvalid => 'Kode QR tidak valid';
 }

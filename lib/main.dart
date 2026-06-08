@@ -4,6 +4,8 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:intl/intl.dart';
 import 'package:zign/routes/app_router.dart';
+import 'package:app_links/app_links.dart';
+import 'dart:async';
 
 import 'injection.dart';
 import 'languages/app_localizations.dart';
@@ -64,8 +66,57 @@ void main() async {
 //   }
 // }
 
-class MyApp extends StatelessWidget {
+class MyApp extends StatefulWidget {
   const MyApp({super.key});
+
+  @override
+  State<MyApp> createState() => _MyAppState();
+}
+
+class _MyAppState extends State<MyApp> {
+  late StreamSubscription _deepLinkSubscription;
+  final _appLinks = AppLinks();
+
+  @override
+  void initState() {
+    super.initState();
+    _initDeepLinkListener();
+  }
+
+  @override
+  void dispose() {
+    _deepLinkSubscription.cancel();
+    super.dispose();
+  }
+
+  void _initDeepLinkListener() {
+    _deepLinkSubscription = _appLinks.uriLinkStream.listen(
+      (Uri uri) {
+        _handleDeepLink(uri);
+      },
+      onError: (err) {
+        // Handle error
+      },
+    );
+  }
+
+  void _handleDeepLink(Uri uri) {
+    if (uri.scheme == 'zign') {
+      switch (uri.host) {
+        case 'mobile-verify':
+          final userId = uri.queryParameters['user_id'];
+          if (userId != null && userId.isNotEmpty) {
+            AppRouter.router.go(
+              '/mobileVerify',
+              extra: {'userId': userId},
+            );
+          }
+          break;
+        default:
+          AppRouter.router.go('/');
+      }
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
